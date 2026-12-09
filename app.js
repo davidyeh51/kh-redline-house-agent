@@ -5,8 +5,10 @@
 
 const SUPABASE_URL = 'https://cowljafosekwvxithwjd.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNvd2xqYWZvc2Vrd3Z4aXRod2pkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg2NTYzODcsImV4cCI6MjA5NDIzMjM4N30.c8YXP7EXDeTOw-mJEmnYZ_DJeZv6Qt6HVDzEf8J2K_I';
+const GOOGLE_CLIENT_ID = '383996846126-nnif0oek12u5iat0j61tst9hfsulv2t4.apps.googleusercontent.com';
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+let currentRawNonce = '';
 
 // MRT Stations reference coordinates
 const MRT_STATIONS = [
@@ -177,20 +179,79 @@ async function fetchAllData() {
   }
 }
 
-async function signInWithGoogle() {
+async function generateNoncePair() {
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  const rawNonce = btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const encoder = new TextEncoder();
+  const hashBuffer = await crypto.subtle.digest('SHA-256', encoder.encode(rawNonce));
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  const hashedNonce = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+  return { rawNonce, hashedNonce };
+}
+
+async function handleGoogleCredentialResponse(response) {
   const errBox = document.getElementById('authGateError');
   errBox.classList.add('hidden');
-  const redirectTo = window.location.origin + window.location.pathname;
-  const { error } = await sb.auth.signInWithOAuth({
-    provider: 'google',
-    options: {
-      redirectTo,
-      queryParams: { access_type: 'offline', prompt: 'select_account' }
-    }
-  });
-  if (error) {
-    errBox.innerHTML = `<strong>Google 登入啟動失敗：</strong>${escapeHtml(error.message)}<br/><span class="text-slate-600">請確認 Supabase Dashboard → Authentication → Providers → Google 已啟用並設定 Redirect URL：<code>${escapeHtml(redirectTo)}</code></span>`;
+  try {
+    const { error } = await sb.auth.signInWithIdToken({
+      provider: 'google',
+      token: response.credential,
+      nonce: currentRawNonce
+    });
+    if (error) throw error;
+    showToast('Google 帳號驗證成功，正在載入家庭決策系統...');
+  } catch (err) {
+    console.error('Google ID Token login error:', err);
+    errBox.innerHTML = `<strong>Google 驗證失敗：</strong>${escapeHtml(err.message)}`;
     errBox.classList.remove('hidden');
+    // Regenerate nonce for retry
+    initGoogleIdentityButton();
+  }
+}
+
+async function initGoogleIdentityButton(attempt = 0) {
+  const container = document.getElementById('googleSignInBtnContainer');
+  const fallbackBtn = document.getElementById('btnGoogleLoginGate');
+  if (!container) return;
+
+  if (!window.google || !window.google.accounts || !window.google.accounts.id) {
+    if (attempt < 25) {
+      setTimeout(() => initGoogleIdentityButton(attempt + 1), 200);
+    } else if (fallbackBtn) {
+      fallbackBtn.classList.remove('hidden');
+    }
+    return;
+  }
+
+  if (fallbackBtn) fallbackBtn.classList.add('hidden');
+  const { rawNonce, hashedNonce } = await generateNoncePair();
+  currentRawNonce = rawNonce;
+
+  window.google.accounts.id.initialize({
+    client_id: GOOGLE_CLIENT_ID,
+    callback: handleGoogleCredentialResponse,
+    nonce: hashedNonce,
+    use_fedcm_for_prompt: true
+  });
+
+  container.innerHTML = '';
+  window.google.accounts.id.renderButton(container, {
+    theme: 'filled_black',
+    size: 'large',
+    type: 'standard',
+    shape: 'rectangular',
+    text: 'signin_with',
+    width: 320,
+    locale: 'zh_TW'
+  });
+}
+
+async function signInWithGoogle() {
+  if (window.google?.accounts?.id) {
+    window.google.accounts.id.prompt();
+  } else {
+    initGoogleIdentityButton();
   }
 }
 
@@ -230,6 +291,7 @@ async function handleSessionChange(session) {
     appMain.classList.add('hidden');
     const badge = document.getElementById('dbStatusBadge');
     badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span><span>待 Google 登入</span>`;
+    initGoogleIdentityButton();
     lucide.createIcons();
     return;
   }
