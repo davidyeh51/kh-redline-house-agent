@@ -1432,6 +1432,10 @@ function bindEvents() {
     }
     const input = document.getElementById('geminiApiKeyInput');
     const k = input.value.trim();
+    if (k && !k.startsWith('AIza')) {
+      showToast('格式錯誤：Google AI Studio 的 Gemini API Key 應為 AIza 開頭（請勿填入瀏覽器自動帶入的其他密碼）', true);
+      return;
+    }
     const { data, error } = await sb.rpc('kh_house_set_gemini_key', { p_api_key: k });
     if (error) {
       showToast('儲存失敗：' + error.message, true);

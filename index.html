@@ -339,27 +339,6 @@
               </button>
             </div>
           </div>
-
-          <!-- Cloud Shared Gemini API Box (Server-Side Proxy) -->
-          <div class="mck-card p-5 space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <h3 class="text-xs font-bold text-[#051C2C] flex items-center gap-1.5">
-                <i data-lucide="cpu" class="w-4 h-4 text-[#2251FF]"></i>
-                雲端共享 Gemini AI 引擎
-              </h3>
-              <span id="geminiModeTag" class="text-[10px] font-bold px-2 py-0.5 bg-[#F0F4FF] text-[#2251FF] border border-[#2251FF]/20">檢查中...</span>
-            </div>
-            <p id="geminiDescText" class="text-xs text-slate-500 leading-relaxed">
-              由管理者於 Supabase 伺服器端安全保管 Gemini API Key，所有已登入的家庭成員免填金鑰即可直接共享使用（金鑰絕不暴露於前端或 GitHub）。
-            </p>
-            <div id="adminGeminiKeyBox" class="hidden space-y-2 pt-2 border-t border-[#E6ECF2]">
-              <div class="text-[11px] font-bold text-[#051C2C]">管理者專屬：設定 / 更新共享 Gemini API Key</div>
-              <div class="flex gap-2">
-                <input id="geminiApiKeyInput" type="password" placeholder="貼上 AIza... 寫入伺服器安全保管" class="flex-1 px-3 py-1.5 bg-white border border-[#D6DFE8] text-xs focus:outline-none focus:border-[#2251FF]" />
-                <button id="btnSaveGeminiKey" class="px-3 py-1.5 bg-[#051C2C] hover:bg-[#0E2A3F] text-white text-xs font-semibold cursor-pointer shrink-0">存入雲端</button>
-              </div>
-            </div>
-          </div>
         </div>
 
         <!-- Right: Chat Window -->
@@ -618,6 +597,21 @@
             </thead>
             <tbody id="adminUsersTableBody" class="divide-y divide-[#E6ECF2]"></tbody>
           </table>
+        </div>
+      </div>
+
+      <div class="mck-card mck-card-accent p-5 space-y-3" id="adminGeminiKeyBox">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <div class="mck-kicker">SHARED AI ENGINE ・ SERVER-SIDE VAULT</div>
+            <h2 class="font-serif-mck text-base font-bold text-[#051C2C] mt-0.5">雲端共享 Gemini API Key 設定（全體家人共用）</h2>
+            <p class="text-xs text-slate-500 mt-0.5">金鑰將安全存入 Supabase 伺服器端（全面鎖死 RLS，前端無法讀取），全體已登入成員無須填寫金鑰即可共享使用。</p>
+          </div>
+          <span id="geminiModeTag" class="text-[11px] font-bold px-2.5 py-1 bg-[#F0F4FF] text-[#2251FF] border border-[#2251FF]/20 self-start sm:self-center">檢查中...</span>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2 bg-[#F4F6F9] p-3.5 border border-[#D6DFE8]">
+          <input id="geminiApiKeyInput" type="password" autocomplete="new-password" name="kh_gemini_secret_key" placeholder="請貼上 Google AI Studio 的 Gemini API Key（AIza 開頭、39 碼）" class="flex-1 px-3 py-2 bg-white border border-[#D6DFE8] text-xs font-mono focus:outline-none focus:border-[#2251FF]" />
+          <button id="btnSaveGeminiKey" class="px-4 py-2 bg-[#2251FF] hover:bg-[#1639C6] text-white text-xs font-bold cursor-pointer shrink-0">安全存入雲端</button>
         </div>
       </div>
 
