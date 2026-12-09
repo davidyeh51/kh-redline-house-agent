@@ -362,7 +362,7 @@ async function syncCloudGeminiStatus() {
     state.cloudGeminiConfigured = configured;
     if (tag) {
       if (configured) {
-        tag.textContent = '雲端共享 Gemini 2.5 Flash';
+        tag.textContent = '雲端共享 Gemini AI 已啟用';
         tag.className = 'text-[10px] font-bold px-2 py-0.5 bg-emerald-50 text-emerald-800 border border-emerald-300';
       } else {
         tag.textContent = '內建量化引擎';
@@ -1148,7 +1148,7 @@ async function handleAgentAsk(question) {
   const box = document.getElementById('chatMessages');
   const loadingWrap = document.createElement('div');
   loadingWrap.className = 'flex justify-start';
-  loadingWrap.innerHTML = `<div class="chat-bubble-ai px-4 py-3 text-xs text-slate-500">Gemini 2.5 Flash 正在分析家庭標的庫與市場行情...</div>`;
+  loadingWrap.innerHTML = `<div class="chat-bubble-ai px-4 py-3 text-xs text-slate-500">雲端共享 Gemini AI 正在分析家庭標的庫與市場行情...</div>`;
   if (state.cloudGeminiConfigured) {
     box.appendChild(loadingWrap);
     box.scrollTop = box.scrollHeight;
@@ -1432,8 +1432,8 @@ function bindEvents() {
     }
     const input = document.getElementById('geminiApiKeyInput');
     const k = input.value.trim();
-    if (k && !k.startsWith('AIza')) {
-      showToast('格式錯誤：Google AI Studio 的 Gemini API Key 應為 AIza 開頭（請勿填入瀏覽器自動帶入的其他密碼）', true);
+    if (k && !k.startsWith('AIza') && !k.startsWith('AQ.')) {
+      showToast('格式錯誤：Google AI Studio 的 Gemini API Key 應為 AQ. 或 AIza 開頭', true);
       return;
     }
     const { data, error } = await sb.rpc('kh_house_set_gemini_key', { p_api_key: k });
