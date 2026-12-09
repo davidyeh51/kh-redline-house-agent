@@ -39,7 +39,7 @@ const state = {
   map: null,
   mapLayerGroup: null,
   radarChart: null,
-  geminiKey: localStorage.getItem('KH_HOUSE_GEMINI_KEY') || ''
+  cloudGeminiConfigured: false
 };
 
 function isAdmin() {
@@ -330,8 +330,47 @@ async function handleSessionChange(session) {
   authGate.classList.add('hidden');
   appMain.classList.remove('hidden');
   await fetchAllData();
+  await syncCloudGeminiStatus();
   if (isAdmin()) {
     await fetchAdminUsers();
+  }
+}
+
+async function syncCloudGeminiStatus() {
+  const tag = document.getElementById('geminiModeTag');
+  const adminBox = document.getElementById('adminGeminiKeyBox');
+  if (adminBox) {
+    adminBox.classList.toggle('hidden', !isAdmin());
+  }
+
+  try {
+    const { data, error } = await sb.rpc('kh_house_get_gemini_status');
+    if (error) throw error;
+    let configured = Boolean(data?.configured);
+
+    // If Admin already pasted a key into localStorage previously, auto-migrate it securely to server-side vault
+    const legacyLocalKey = localStorage.getItem('KH_HOUSE_GEMINI_KEY');
+    if (isAdmin() && !configured && legacyLocalKey && legacyLocalKey.trim().length > 15) {
+      const saveRes = await sb.rpc('kh_house_set_gemini_key', { p_api_key: legacyLocalKey.trim() });
+      if (!saveRes.error && saveRes.data?.configured) {
+        configured = true;
+        localStorage.removeItem('KH_HOUSE_GEMINI_KEY');
+        showToast('已自動將您的 Gemini API Key 移轉至雲端伺服器，全體家庭成員現已共享！');
+      }
+    }
+
+    state.cloudGeminiConfigured = configured;
+    if (tag) {
+      if (configured) {
+        tag.textContent = '雲端共享 Gemini 2.5 Flash';
+        tag.className = 'text-[10px] font-bold px-2 py-0.5 bg-emerald-50 text-emerald-800 border border-emerald-300';
+      } else {
+        tag.textContent = '內建量化引擎';
+        tag.className = 'text-[10px] font-bold px-2 py-0.5 bg-[#F0F4FF] text-[#2251FF] border border-[#2251FF]/20';
+      }
+    }
+  } catch (err) {
+    console.error('Gemini status check error:', err);
   }
 }
 
@@ -1085,37 +1124,47 @@ function generateLocalAiAnswer(question) {
 
 async function askGeminiWithContext(question) {
   const listingsSummary = getFilteredListings().map(x =>
-    `- ${x.community_name} (${x.mrt_station}, 步行${x.walk_minutes}分, ${x.total_price_wan}萬, ${x.unit_price_wan}萬/坪, 屋齡${x.building_age_years}年, ${x.layout}, ${x.total_ping}坪, 狀態:${x.status})`
+    `- ${x.community_name} (${x.mrt_station}, 步行${x.walk_minutes}分, ${x.total_price_wan}萬, ${x.unit_price_wan || '-'}萬/坪, 屋齡${x.building_age_years}年, ${x.layout}, ${x.total_ping || '-'}坪, 狀態:${x.status})`
   ).join('\n');
 
-  const sysPrompt = `你是專業的高雄房地產家庭購屋 AI 顧問。家庭條件：高雄捷運紅線 R11高雄車站~R13凹子底、步行<=10分鐘、總價<=2500萬、屋齡<=5年、電梯大樓、必備汽車平面車位。以下是目前家庭 Supabase 資料庫中的候選物件：\n${listingsSummary}\n請用繁體中文、條列清晰、客觀務實地回答家人的問題。`;
-
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiKey)}`;
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ role: 'user', parts: [{ text: `${sysPrompt}\n\n家人提問：${question}` }] }]
-    })
+  const { data, error } = await sb.rpc('kh_house_ask_gemini', {
+    p_question: question,
+    p_context: listingsSummary
   });
-  if (!res.ok) throw new Error('Gemini API 回應失敗，已自動切換回內建引擎');
-  const data = await res.json();
-  const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!text) throw new Error('Gemini 未回傳內容');
-  return escapeHtml(text).replace(/\n/g, '<br/>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+
+  if (error) throw new Error(error.message);
+  if (!data || !data.ok || !data.answer) {
+    throw new Error(data?.error || '雲端 Gemini 代理暫時無回應');
+  }
+  return escapeHtml(data.answer)
+    .replace(/\n/g, '<br/>')
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
 }
 
 async function handleAgentAsk(question) {
   if (!question.trim()) return;
   appendChatMessage('user', escapeHtml(question));
 
+  const box = document.getElementById('chatMessages');
+  const loadingWrap = document.createElement('div');
+  loadingWrap.className = 'flex justify-start';
+  loadingWrap.innerHTML = `<div class="chat-bubble-ai px-4 py-3 text-xs text-slate-500">Gemini 2.5 Flash 正在分析家庭標的庫與市場行情...</div>`;
+  if (state.cloudGeminiConfigured) {
+    box.appendChild(loadingWrap);
+    box.scrollTop = box.scrollHeight;
+  }
+
   let answerHtml = '';
-  if (state.geminiKey) {
+  let loggedServerSide = false;
+  if (state.cloudGeminiConfigured) {
     try {
       answerHtml = await askGeminiWithContext(question);
+      loggedServerSide = true;
     } catch (err) {
-      showToast(err.message, true);
+      showToast(err.message + '（已自動切換內建引擎）', true);
       answerHtml = generateLocalAiAnswer(question);
+    } finally {
+      loadingWrap.remove();
     }
   } else {
     answerHtml = generateLocalAiAnswer(question);
@@ -1123,12 +1172,12 @@ async function handleAgentAsk(question) {
 
   appendChatMessage('ai', answerHtml);
 
-  // Save log to Supabase if logged in
-  if (state.user) {
+  // Save log to Supabase if answered by local engine
+  if (state.user && !loggedServerSide) {
     const plainAnswer = answerHtml.replace(/<[^>]+>/g, ' ').slice(0, 1500);
     await sb.from('kh_house_ai_logs').insert([{
       user_id: state.user.id,
-      member_name: state.user.email ? state.user.email.split('@')[0] : '家人',
+      member_name: state.profile?.display_name || (state.user.email ? state.user.email.split('@')[0] : '家人'),
       question,
       answer: plainAnswer
     }]);
@@ -1376,19 +1425,25 @@ function bindEvents() {
     btn.addEventListener('click', () => handleAgentAsk(btn.dataset.prompt));
   });
 
-  document.getElementById('btnSaveGeminiKey').addEventListener('click', () => {
-    const k = document.getElementById('geminiApiKeyInput').value.trim();
-    state.geminiKey = k;
-    if (k) {
-      localStorage.setItem('KH_HOUSE_GEMINI_KEY', k);
-      document.getElementById('geminiModeTag').textContent = 'Gemini API 已啟用';
-      document.getElementById('geminiModeTag').className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700';
-      showToast('已啟用 Gemini API 進階對話模式（金鑰僅存本地瀏覽器）');
+  document.getElementById('btnSaveGeminiKey').addEventListener('click', async () => {
+    if (!isAdmin()) {
+      showToast('僅管理者可設定共享 Gemini API Key', true);
+      return;
+    }
+    const input = document.getElementById('geminiApiKeyInput');
+    const k = input.value.trim();
+    const { data, error } = await sb.rpc('kh_house_set_gemini_key', { p_api_key: k });
+    if (error) {
+      showToast('儲存失敗：' + error.message, true);
+      return;
+    }
+    input.value = '';
+    localStorage.removeItem('KH_HOUSE_GEMINI_KEY');
+    await syncCloudGeminiStatus();
+    if (data?.configured) {
+      showToast('已安全存入 Supabase 伺服器！全體家庭成員皆可直接共享您的 Gemini AI');
     } else {
-      localStorage.removeItem('KH_HOUSE_GEMINI_KEY');
-      document.getElementById('geminiModeTag').textContent = '內建引擎運行中';
-      document.getElementById('geminiModeTag').className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700';
-      showToast('已切換回內建免金鑰 AI 引擎');
+      showToast('已清除雲端金鑰並切換回內建引擎');
     }
   });
 
@@ -1420,12 +1475,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   lucide.createIcons();
   bindEvents();
   updateMortgageCalculator();
-
-  if (state.geminiKey) {
-    document.getElementById('geminiApiKeyInput').value = state.geminiKey;
-    document.getElementById('geminiModeTag').textContent = 'Gemini API 已啟用';
-    document.getElementById('geminiModeTag').className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700';
-  }
 
   appendChatMessage('ai', `
     👋 您好！我是您家的 <strong>高雄紅線找房 AI Agent</strong>。<br/>
