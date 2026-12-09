@@ -299,19 +299,19 @@ function updateAuthUI(user, profile) {
     roleBadge.classList.remove('hidden');
     roleBadge.classList.add('inline-flex');
     if (profile.role === 'admin') {
-      roleBadge.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800 border border-amber-300';
-      roleBadge.textContent = '👑 管理者';
+      roleBadge.className = 'inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-bold bg-[#2251FF]/20 text-[#00A9F4] border border-[#00A9F4]/40 rounded-xs';
+      roleBadge.textContent = 'ADMIN 管理者';
       addBtn.classList.remove('hidden');
       adminTabBtn.classList.remove('hidden');
     } else {
-      roleBadge.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold bg-blue-50 text-blue-700 border border-blue-200';
-      roleBadge.textContent = '👤 使用者';
+      roleBadge.className = 'inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-bold bg-white/10 text-slate-200 border border-white/20 rounded-xs';
+      roleBadge.textContent = 'USER 使用者';
       addBtn.classList.add('hidden');
       adminTabBtn.classList.add('hidden');
     }
   } else {
     label.textContent = 'Google 登入';
-    btn.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-red-600 hover:bg-red-700 text-white shadow-sm transition cursor-pointer';
+    btn.className = 'inline-flex items-center gap-2 px-3 py-1.5 text-xs font-semibold bg-[#2251FF] hover:bg-[#1639C6] text-white rounded-xs transition cursor-pointer';
     avatar.classList.add('hidden');
     iconDef.classList.remove('hidden');
     roleBadge.classList.add('hidden');
@@ -365,11 +365,11 @@ function renderKPIs(filtered) {
 
 function getStatusBadgeClass(status) {
   switch (status) {
-    case '列為首選': return 'bg-amber-100 text-amber-800 border-amber-300';
-    case '已預約': return 'bg-blue-100 text-blue-800 border-blue-300';
-    case '已看屋': return 'bg-purple-100 text-purple-800 border-purple-300';
-    case '淘汰': return 'bg-slate-200 text-slate-500 border-slate-300';
-    default: return 'bg-slate-100 text-slate-700 border-slate-200';
+    case '列為首選': return 'bg-[#051C2C] text-white border-[#051C2C]';
+    case '已預約': return 'bg-[#F0F4FF] text-[#2251FF] border-[#2251FF]/40';
+    case '已看屋': return 'bg-emerald-50 text-emerald-800 border-emerald-300';
+    case '淘汰': return 'bg-slate-100 text-slate-400 border-slate-300';
+    default: return 'bg-[#F4F6F9] text-[#051C2C] border-[#D6DFE8]';
   }
 }
 
@@ -390,74 +390,75 @@ function renderListingsGrid(filtered) {
     const monthly = Math.round(calcMonthlyPayment(item.total_price_wan, 80, 30, 2.3) / 1000) / 10;
     const isPk = state.pkIds.includes(item.id);
     const highlights = (item.highlights || []).slice(0, 3);
+    const isFav = item.status === '列為首選';
 
     return `
-      <article class="listing-card bg-white rounded-2xl border ${item.status === '列為首選' ? 'border-amber-300 ring-1 ring-amber-200' : 'border-slate-200'} p-5 flex flex-col justify-between gap-4">
+      <article class="listing-card bg-white border ${isFav ? 'border-[#2251FF] border-t-4 border-t-[#2251FF]' : 'border-[#D6DFE8] border-t-4 border-t-[#051C2C]'} p-5 flex flex-col justify-between gap-4">
         <div class="space-y-3">
           <!-- Top badges -->
           <div class="flex items-start justify-between gap-2">
             <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-red-50 text-red-700 border border-red-200">${escapeHtml(item.mrt_station)}</span>
-              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200">步行 ${item.walk_minutes} 分</span>
-              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">屋齡 ${item.building_age_years} 年</span>
+              <span class="px-2 py-0.5 text-[11px] font-bold bg-[#051C2C] text-white">${escapeHtml(item.mrt_station)}</span>
+              <span class="px-2 py-0.5 text-[11px] font-semibold bg-[#F0F4FF] text-[#2251FF] border border-[#2251FF]/20">步行 ${item.walk_minutes} 分</span>
+              <span class="px-2 py-0.5 text-[11px] font-semibold bg-[#F4F6F9] text-slate-700 border border-[#D6DFE8]">屋齡 ${item.building_age_years} 年</span>
             </div>
-            <div class="flex items-center gap-1 bg-slate-900 text-white px-2 py-0.5 rounded-lg text-[11px] font-extrabold shrink-0" title="AI 綜合匹配指數">
-              <span>AI ${aiScore}</span>
+            <div class="px-2 py-0.5 bg-[#F4F6F9] text-[#051C2C] border border-[#D6DFE8] text-[11px] font-bold shrink-0" title="AI 綜合匹配指數">
+              AI ${aiScore}
             </div>
           </div>
 
           <!-- Title & Price -->
           <div class="flex items-start justify-between gap-3">
             <div>
-              <h3 class="text-lg font-extrabold text-slate-900 leading-snug">${escapeHtml(item.community_name)}</h3>
+              <h3 class="font-serif-mck text-lg font-bold text-[#051C2C] leading-snug">${escapeHtml(item.community_name)}</h3>
               <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(item.address)}</p>
             </div>
             <div class="text-right shrink-0">
-              <div class="text-xl font-extrabold text-red-600">${item.total_price_wan.toLocaleString()}<span class="text-xs font-bold ml-0.5">萬</span></div>
-              <div class="text-[11px] text-slate-400">${item.unit_price_wan ? `${item.unit_price_wan} 萬/坪` : ''} ・ 月付約 ${monthly} 萬</div>
+              <div class="font-serif-mck text-xl font-bold text-[#051C2C]">${item.total_price_wan.toLocaleString()}<span class="text-xs font-sans font-semibold text-slate-500 ml-0.5">萬</span></div>
+              <div class="text-[11px] text-slate-500">${item.unit_price_wan ? `${item.unit_price_wan} 萬/坪` : ''} ・ 月付 ${monthly} 萬</div>
             </div>
           </div>
 
           <!-- Specs pills -->
-          <div class="flex flex-wrap gap-1.5 text-[11px] font-semibold text-slate-600">
-            <span class="px-2 py-1 rounded-lg bg-slate-100">${escapeHtml(item.layout)}</span>
-            ${item.total_ping ? `<span class="px-2 py-1 rounded-lg bg-slate-100">${item.total_ping} 坪</span>` : ''}
-            <span class="px-2 py-1 rounded-lg bg-slate-100">${escapeHtml(item.building_type)}</span>
-            ${item.has_flat_parking ? `<span class="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">🅿️ 平面車位</span>` : `<span class="px-2 py-1 rounded-lg bg-slate-100 text-slate-400">無平車</span>`}
+          <div class="flex flex-wrap gap-1.5 text-[11px] font-semibold text-[#051C2C]">
+            <span class="px-2 py-0.5 bg-[#F4F6F9] border border-[#E6ECF2]">${escapeHtml(item.layout)}</span>
+            ${item.total_ping ? `<span class="px-2 py-0.5 bg-[#F4F6F9] border border-[#E6ECF2]">${item.total_ping} 坪</span>` : ''}
+            <span class="px-2 py-0.5 bg-[#F4F6F9] border border-[#E6ECF2]">${escapeHtml(item.building_type)}</span>
+            ${item.has_flat_parking ? `<span class="px-2 py-0.5 bg-emerald-50 text-emerald-800 border border-emerald-200">坡道平面車位</span>` : `<span class="px-2 py-0.5 bg-slate-100 text-slate-400">無平車</span>`}
           </div>
 
           <!-- Highlights -->
-          <ul class="space-y-1 text-xs text-slate-600">
-            ${highlights.map(h => `<li class="flex items-start gap-1.5"><span class="text-emerald-500 mt-0.5">✓</span><span>${escapeHtml(h)}</span></li>`).join('')}
+          <ul class="space-y-1 text-xs text-slate-600 pt-1">
+            ${highlights.map(h => `<li class="flex items-start gap-1.5"><span class="text-[#2251FF] font-bold">▪</span><span>${escapeHtml(h)}</span></li>`).join('')}
           </ul>
         </div>
 
         <!-- Footer actions -->
-        <div class="pt-3 border-t border-slate-100 space-y-2.5">
+        <div class="pt-3 border-t border-[#E6ECF2] space-y-2.5">
           <div class="flex items-center justify-between gap-2 text-xs">
             <div class="flex items-center gap-1.5">
-              <span class="font-extrabold text-amber-500">★ ${scores.overall}</span>
-              <span class="text-slate-400">(${scores.count} 則家人筆記)</span>
+              <span class="font-bold text-[#051C2C]">評分 ${scores.overall} / 5.0</span>
+              <span class="text-slate-400">(${scores.count} 則筆記)</span>
             </div>
             <div class="flex items-center gap-1.5">
               ${isAdmin() ? `
-                <select onchange="handleStatusChange('${item.id}', this.value)" class="text-[11px] font-bold px-2 py-1 rounded-lg border ${getStatusBadgeClass(item.status)} cursor-pointer focus:outline-none">
+                <select onchange="handleStatusChange('${item.id}', this.value)" class="text-[11px] font-bold px-2 py-1 border ${getStatusBadgeClass(item.status)} cursor-pointer focus:outline-none">
                   ${['待看屋', '已預約', '已看屋', '列為首選', '淘汰'].map(st => `<option value="${st}" ${item.status === st ? 'selected' : ''}>${st}</option>`).join('')}
                 </select>
-                <button onclick="handleDeleteListing('${item.id}', '${escapeHtml(item.community_name)}')" title="管理者刪除物件" class="p-1 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition cursor-pointer">
+                <button onclick="handleDeleteListing('${item.id}', '${escapeHtml(item.community_name)}')" title="管理者刪除標的" class="p-1 text-slate-400 hover:text-red-700 hover:bg-red-50 transition cursor-pointer">
                   <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                 </button>
               ` : `
-                <span class="text-[11px] font-bold px-2 py-1 rounded-lg border ${getStatusBadgeClass(item.status)}">${escapeHtml(item.status)}</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 border ${getStatusBadgeClass(item.status)}">${escapeHtml(item.status)}</span>
               `}
             </div>
           </div>
 
           <div class="grid grid-cols-4 gap-1.5">
-            <a href="${escapeHtml(item.leju_url || 'https://www.leju.com.tw/')}" target="_blank" rel="noopener" class="py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold text-center transition">樂居實價</a>
-            <a href="${escapeHtml(item.url_591 || 'https://www.591.com.tw/')}" target="_blank" rel="noopener" class="py-1.5 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200 text-[11px] font-bold text-center transition">591 在售</a>
-            <button onclick="openDetailModal('${item.id}')" class="py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold text-center transition cursor-pointer">評分/詳情</button>
-            <button onclick="togglePk('${item.id}')" class="py-1.5 rounded-lg border text-[11px] font-bold text-center transition cursor-pointer ${isPk ? 'bg-red-600 text-white border-red-600' : 'bg-white hover:bg-red-50 text-slate-700 border-slate-200'}">${isPk ? '✓ PK中' : '+ PK'}</button>
+            <a href="${escapeHtml(item.leju_url || 'https://www.leju.com.tw/')}" target="_blank" rel="noopener" class="py-1.5 bg-[#F4F6F9] hover:bg-[#E6ECF2] text-[#051C2C] border border-[#D6DFE8] text-[11px] font-semibold text-center transition">樂居實價</a>
+            <a href="${escapeHtml(item.url_591 || 'https://www.591.com.tw/')}" target="_blank" rel="noopener" class="py-1.5 bg-[#F4F6F9] hover:bg-[#E6ECF2] text-[#051C2C] border border-[#D6DFE8] text-[11px] font-semibold text-center transition">591 在售</a>
+            <button onclick="openDetailModal('${item.id}')" class="py-1.5 bg-[#051C2C] hover:bg-[#0E2A3F] text-white text-[11px] font-semibold text-center transition cursor-pointer">評分/詳情</button>
+            <button onclick="togglePk('${item.id}')" class="py-1.5 border text-[11px] font-semibold text-center transition cursor-pointer ${isPk ? 'bg-[#2251FF] text-white border-[#2251FF]' : 'bg-white hover:bg-[#F0F4FF] text-[#051C2C] border-[#D6DFE8]'}">${isPk ? '✓ 比較中' : '+ 比較'}</button>
           </div>
         </div>
       </article>
@@ -661,40 +662,93 @@ function renderDetailReviews(listingId) {
 }
 
 // =========================================================================
-// Leaflet Interactive MRT Map
+// Interactive MRT Map (Google Maps / Taiwan NLSC / OpenStreetMap)
 // =========================================================================
+
+function focusMapStation(stationId) {
+  if (!state.map) return;
+  if (stationId === 'ALL') {
+    const bounds = L.latLngBounds(MRT_STATIONS.map(s => [s.lat, s.lng])).pad(0.28);
+    state.map.fitBounds(bounds);
+    return;
+  }
+  const st = MRT_STATIONS.find(s => s.id === stationId);
+  if (st) {
+    state.map.setView([st.lat, st.lng], 16, { animate: true });
+  }
+}
 
 function renderMap(filtered) {
   if (!state.map) {
-    state.map = L.map('mrtMap').setView([22.6484, 120.3025], 14);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap &copy; CARTO',
-      maxZoom: 19
-    }).addTo(state.map);
+    state.map = L.map('mrtMap', { zoomControl: true }).setView([22.6484, 120.3025], 15);
+
+    // 1. Google Maps 街道圖 (繁體中文街道名稱最清晰、免 API Key)
+    const googleStreets = L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&hl=zh-TW&x={x}&y={y}&z={z}', {
+      subdomains: ['0', '1', '2', '3'],
+      maxZoom: 20,
+      attribution: '&copy; Google Maps'
+    });
+
+    // 2. 內政部國土測繪中心 臺灣通用電子地圖 (台灣官方開放圖磚)
+    const nlscTaiwan = L.tileLayer('https://wmts.nlsc.gov.tw/wmts/EMAP/default/GoogleMapsCompatible/{z}/{y}/{x}', {
+      maxZoom: 19,
+      attribution: '&copy; 內政部國土測繪中心 NLSC'
+    });
+
+    // 3. OpenStreetMap 標準開放地圖
+    const osmStandard = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap contributors'
+    });
+
+    // 4. Google 衛星混合圖
+    const googleHybrid = L.tileLayer('https://mt{s}.google.com/vt/lyrs=y&hl=zh-TW&x={x}&y={y}&z={z}', {
+      subdomains: ['0', '1', '2', '3'],
+      maxZoom: 20,
+      attribution: '&copy; Google Satellite'
+    });
+
+    googleStreets.addTo(state.map);
+
+    L.control.layers(
+      {
+        'Google Maps 街道圖': googleStreets,
+        '臺灣通用電子地圖 (國土測繪)': nlscTaiwan,
+        'OpenStreetMap 開放地圖': osmStandard,
+        'Google 衛星混合圖': googleHybrid
+      },
+      null,
+      { position: 'topright', collapsed: false }
+    ).addTo(state.map);
 
     // Draw MRT Red Line polyline
     const lineCoords = MRT_STATIONS.map(s => [s.lat, s.lng]);
-    L.polyline(lineCoords, { color: '#DC2626', weight: 5, opacity: 0.85 }).addTo(state.map);
+    L.polyline(lineCoords, { color: '#E11D48', weight: 5, opacity: 0.85 }).addTo(state.map);
 
     // Draw MRT stations + 750m (~10 min walk) radius circles
     MRT_STATIONS.forEach(st => {
       L.circle([st.lat, st.lng], {
         radius: 750,
-        color: '#DC2626',
+        color: '#E11D48',
         weight: 1.5,
         dashArray: '6, 6',
-        fillColor: '#EF4444',
-        fillOpacity: 0.07
+        fillColor: '#E11D48',
+        fillOpacity: 0.06
       }).addTo(state.map);
 
       const mrtIcon = L.divIcon({
-        className: 'mrt-marker',
-        html: `<div style="background:#DC2626;color:#fff;font-weight:800;font-size:11px;padding:3px 8px;border-radius:999px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.3);white-space:nowrap;">🚇 ${st.name}</div>`,
-        iconSize: [110, 26],
-        iconAnchor: [55, 13]
+        className: '',
+        html: `<div class="mck-mrt-label"><span class="mck-mrt-dot"></span><span>${st.name}</span></div>`,
+        iconSize: [0, 0],
+        iconAnchor: [0, 0]
       });
-      L.marker([st.lat, st.lng], { icon: mrtIcon }).addTo(state.map)
-        .bindPopup(`<strong>${st.name}</strong><br/><span style="font-size:12px;color:#64748b">${st.desc}<br/>虛線紅圈 = 半徑 750m (步行約 10 分鐘)</span>`);
+      L.marker([st.lat, st.lng], { icon: mrtIcon, zIndexOffset: 500 }).addTo(state.map)
+        .bindPopup(`
+          <div style="font-family:'Noto Sans TC',sans-serif;min-width:190px;">
+            <div style="font-weight:700;font-size:13px;color:#051C2C;">${st.name}</div>
+            <div style="font-size:11px;color:#52606D;margin-top:3px;">${st.desc}<br/>虛線紅圈 = 半徑 750 公尺（步行約 10 分鐘）</div>
+          </div>
+        `);
     });
 
     state.mapLayerGroup = L.layerGroup().addTo(state.map);
@@ -704,29 +758,35 @@ function renderMap(filtered) {
   filtered.forEach(item => {
     if (!item.lat || !item.lng) return;
     const isFav = item.status === '列為首選';
-    const color = isFav ? '#F59E0B' : '#2563EB';
+    const bg = isFav ? '#B45309' : '#2251FF';
+    const gmapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.community_name + ' ' + item.address)}`;
+
     const pin = L.divIcon({
-      className: 'house-pin',
-      html: `<div style="background:${color};color:#fff;font-weight:800;font-size:11px;padding:3px 7px;border-radius:8px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.28);white-space:nowrap;">${isFav ? '⭐ ' : ''}${escapeHtml(item.community_name)} ${item.total_price_wan}萬</div>`,
-      iconAnchor: [45, 14]
+      className: '',
+      html: `<div class="mck-house-pin" style="background:${bg};border-color:${bg};">${isFav ? '★ ' : ''}${escapeHtml(item.community_name)} ${item.total_price_wan}萬</div>`,
+      iconSize: [0, 0],
+      iconAnchor: [0, 0]
     });
-    const marker = L.marker([item.lat, item.lng], { icon: pin });
+    const marker = L.marker([item.lat, item.lng], { icon: pin, zIndexOffset: isFav ? 400 : 200 });
     marker.bindPopup(`
-      <div style="min-width:210px;font-family:'Noto Sans TC',sans-serif;">
-        <div style="font-weight:800;font-size:14px;color:#0f172a;">${escapeHtml(item.community_name)}</div>
-        <div style="font-size:12px;color:#dc2626;font-weight:700;margin:2px 0;">${item.total_price_wan.toLocaleString()} 萬 ・ ${escapeHtml(item.layout)} ・ 屋齡 ${item.building_age_years} 年</div>
-        <div style="font-size:11px;color:#475569;margin-bottom:8px;">${escapeHtml(item.mrt_station)} 步行 ${item.walk_minutes} 分鐘 ・ ${item.has_flat_parking ? '🅿️ 平面車位' : '無平車'}</div>
-        <div style="display:flex;gap:6px;">
-          <a href="${escapeHtml(item.leju_url || 'https://www.leju.com.tw/')}" target="_blank" style="flex:1;text-align:center;background:#fef3c7;color:#92400e;padding:4px 6px;border-radius:6px;font-size:11px;font-weight:700;text-decoration:none;">樂居</a>
-          <a href="${escapeHtml(item.url_591 || 'https://www.591.com.tw/')}" target="_blank" style="flex:1;text-align:center;background:#ffedd5;color:#9a3412;padding:4px 6px;border-radius:6px;font-size:11px;font-weight:700;text-decoration:none;">591</a>
-          <button onclick="openDetailModal('${item.id}')" style="flex:1;background:#0f172a;color:#fff;padding:4px 6px;border-radius:6px;font-size:11px;font-weight:700;border:none;cursor:pointer;">詳情</button>
+      <div style="min-width:230px;font-family:'Noto Sans TC',sans-serif;">
+        <div style="font-weight:700;font-size:14px;color:#051C2C;">${escapeHtml(item.community_name)}</div>
+        <div style="font-size:12px;color:#2251FF;font-weight:700;margin:3px 0;">${item.total_price_wan.toLocaleString()} 萬 ・ ${escapeHtml(item.layout)} ・ 屋齡 ${item.building_age_years} 年</div>
+        <div style="font-size:11px;color:#52606D;margin-bottom:8px;">${escapeHtml(item.mrt_station)} 步行 ${item.walk_minutes} 分鐘 ・ ${item.has_flat_parking ? '坡道平面車位' : '無平車'}</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
+          <a href="${gmapUrl}" target="_blank" style="text-align:center;background:#051C2C;color:#fff;padding:5px 6px;font-size:11px;font-weight:600;text-decoration:none;">Google Maps</a>
+          <button onclick="openDetailModal('${item.id}')" style="background:#2251FF;color:#fff;padding:5px 6px;font-size:11px;font-weight:600;border:none;cursor:pointer;">評分/詳情</button>
+          <a href="${escapeHtml(item.leju_url || 'https://www.leju.com.tw/')}" target="_blank" style="text-align:center;background:#F4F6F9;color:#051C2C;border:1px solid #D6DFE8;padding:4px 6px;font-size:11px;font-weight:600;text-decoration:none;">樂居實價</a>
+          <a href="${escapeHtml(item.url_591 || 'https://www.591.com.tw/')}" target="_blank" style="text-align:center;background:#F4F6F9;color:#051C2C;border:1px solid #D6DFE8;padding:4px 6px;font-size:11px;font-weight:600;text-decoration:none;">591 在售</a>
         </div>
       </div>
     `);
     marker.addTo(state.mapLayerGroup);
   });
 
-  setTimeout(() => state.map.invalidateSize(), 120);
+  setTimeout(() => {
+    state.map.invalidateSize();
+  }, 150);
 }
 
 // =========================================================================
@@ -795,13 +855,13 @@ function renderCompareSection() {
     </table>
   `;
 
-  // Radar Chart
+  // Radar Chart (McKinsey Navy, Cobalt Blue, Cyan)
   const ctx = document.getElementById('pkRadarChart').getContext('2d');
   if (state.radarChart) state.radarChart.destroy();
   const palette = [
-    { border: '#DC2626', bg: 'rgba(220,38,38,0.16)' },
-    { border: '#2563EB', bg: 'rgba(37,99,235,0.16)' },
-    { border: '#059669', bg: 'rgba(5,150,105,0.16)' }
+    { border: '#051C2C', bg: 'rgba(5,28,44,0.16)' },
+    { border: '#2251FF', bg: 'rgba(34,81,255,0.16)' },
+    { border: '#00A9F4', bg: 'rgba(0,169,244,0.16)' }
   ];
   state.radarChart = new Chart(ctx, {
     type: 'radar',

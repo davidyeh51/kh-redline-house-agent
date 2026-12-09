@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>高雄紅線找房 AI Agent｜R11 高雄車站 ↔ R13 凹子底 家庭購屋決策系統</title>
-  <meta name="description" content="專為家庭打造的高雄捷運紅線 R11-R13 找房 AI Agent：鎖定 2500 萬以下、屋齡 5 年內、步行捷運 10 分鐘內、電梯大樓與平面車位，整合樂居/591 查詢與 Supabase 雲端共同評分。" />
+  <title>高雄紅線 R11–R13 家庭購屋決策系統｜Executive Real Estate Advisory</title>
+  <meta name="description" content="麥肯錫顧問級高雄捷運紅線 R11–R13 找房 AI Agent：嚴選 2,500 萬以下、屋齡 5 年內、步行捷運 10 分鐘內、電梯大樓與平面車位，整合 Google 地圖、樂居/591 與 Supabase 雲端決策。" />
 
-  <!-- Fonts -->
+  <!-- McKinsey-style Editorial Serif + Clean Sans Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -17,9 +17,20 @@
     tailwind.config = {
       theme: {
         extend: {
-          fontFamily: { sans: ['"Noto Sans TC"', 'system-ui', 'sans-serif'] },
+          fontFamily: {
+            sans: ['"Noto Sans TC"', '"Inter"', 'system-ui', 'sans-serif'],
+            serif: ['"Noto Serif TC"', 'Georgia', 'serif']
+          },
           colors: {
-            mrt: { 50: '#FEF2F2', 100: '#FEE2E2', 500: '#EF4444', 600: '#DC2626', 700: '#B91C1C' }
+            mck: {
+              navy: '#051C2C',
+              navySoft: '#0E2A3F',
+              blue: '#2251FF',
+              blueDark: '#1639C6',
+              cyan: '#00A9F4',
+              canvas: '#F4F6F9',
+              border: '#D6DFE8'
+            }
           }
         }
       }
@@ -41,238 +52,248 @@
 
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased selection:bg-red-100 selection:text-red-700">
+<body class="antialiased selection:bg-[#2251FF]/15 selection:text-[#051C2C]">
 
-  <!-- Top Navbar -->
-  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+  <!-- McKinsey Executive Top Header (Deep Navy #051C2C) -->
+  <header class="sticky top-0 z-40 bg-[#051C2C] text-white border-b border-white/10 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-red-600 to-rose-700 text-white flex items-center justify-center shadow-md shrink-0">
-          <i data-lucide="train-front" class="w-5 h-5"></i>
-        </div>
+      <div class="flex items-center gap-3.5 min-w-0">
+        <div class="w-1 h-9 bg-[#2251FF] shrink-0"></div>
         <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <h1 class="text-base sm:text-lg font-extrabold text-slate-900 truncate">高雄紅線找房 AI Agent</h1>
-            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-red-50 text-red-700 border border-red-200">R11 ↔ R13</span>
+          <div class="flex items-center gap-2.5">
+            <h1 class="font-serif-mck text-base sm:text-lg font-bold tracking-tight text-white truncate">高雄紅線 R11–R13 購屋決策系統</h1>
+            <span class="hidden md:inline-flex items-center px-2 py-0.5 text-[10px] font-bold tracking-widest uppercase bg-white/10 text-[#00A9F4] border border-white/15">ADVISORY AI</span>
           </div>
-          <p class="text-xs text-slate-500 truncate">≤2,500萬 ・ ≤5年 ・ 電梯大樓 ・ 平面車位 ・ 步行≤10分</p>
+          <p class="text-[11px] text-slate-300 truncate">總價 ≤ 2,500 萬 ｜ 屋齡 ≤ 5 年 ｜ 步行捷運 ≤ 10 分鐘 ｜ 電梯大樓 ＋ 平面車位</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2 sm:gap-3 shrink-0">
         <!-- Supabase status -->
-        <div id="dbStatusBadge" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
-          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        <div id="dbStatusBadge" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium bg-white/10 text-slate-200 border border-white/15 rounded-xs">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
           <span>Supabase 連線中</span>
         </div>
 
         <!-- Add listing button (Admin Only) -->
-        <button id="btnOpenAddModal" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-red-600 hover:bg-red-700 text-white shadow-sm transition cursor-pointer">
-          <i data-lucide="plus-circle" class="w-4 h-4"></i>
-          <span>新增物件</span>
+        <button id="btnOpenAddModal" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-[#2251FF] hover:bg-[#1639C6] text-white rounded-xs transition cursor-pointer">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+          <span>新增標的</span>
         </button>
 
         <!-- Role Badge -->
-        <span id="roleBadge" class="hidden items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold border"></span>
+        <span id="roleBadge" class="hidden items-center gap-1 px-2.5 py-1 text-[11px] font-bold border rounded-xs"></span>
 
         <!-- Auth button -->
-        <button id="btnAuthAction" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition cursor-pointer">
+        <button id="btnAuthAction" class="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-xs transition cursor-pointer">
           <img id="userAvatar" class="hidden w-5 h-5 rounded-full object-cover" alt="" />
-          <i id="userIconDefault" data-lucide="shield-check" class="w-4 h-4 text-red-600"></i>
+          <i id="userIconDefault" data-lucide="shield-check" class="w-3.5 h-3.5 text-[#00A9F4]"></i>
           <span id="authBtnLabel">Google 登入</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- GOOGLE OAUTH SECURITY LOGIN GATE -->
+  <!-- GOOGLE OAUTH EXECUTIVE LOGIN GATE -->
   <section id="authGate" class="min-h-[calc(100vh-8rem)] flex items-center justify-center px-4 py-12">
-    <div class="max-w-md w-full bg-white rounded-3xl border border-slate-200 shadow-xl p-7 sm:p-8 space-y-6 text-center">
-      <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-red-600 to-rose-700 text-white flex items-center justify-center mx-auto shadow-lg">
-        <i data-lucide="shield-lock" class="w-8 h-8"></i>
-      </div>
+    <div class="max-w-lg w-full bg-white border border-[#D6DFE8] border-t-4 border-t-[#051C2C] shadow-lg p-8 sm:p-10 space-y-6">
       <div class="space-y-2">
-        <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-red-50 text-red-700 border border-red-200">
-          高雄紅線 R11–R13 家庭私密決策空間
-        </span>
-        <h2 class="text-2xl font-extrabold text-slate-900">請使用 Google 帳號登入</h2>
-        <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
-          為確保家庭購屋資料與看屋筆記安全，本系統全面停用匿名存取，僅開放 <strong>Google OAuth 驗證登入</strong>並區分「管理者」與「一般使用者」權限。
+        <div class="mck-kicker">KAOHSIUNG RED LINE R11–R13 ・ PRIVATE ACCESS</div>
+        <h2 class="font-serif-mck text-2xl sm:text-3xl font-bold text-[#051C2C] leading-snug">家庭購屋決策系統登入</h2>
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          基於資訊安全治理原則，本系統全面停用匿名存取，僅授權透過 <strong>Google 帳號（OAuth 2.0）</strong>驗證登入，並由資料庫層級（Supabase RLS）嚴格區分「管理者」與「一般使用者」權限。
         </p>
       </div>
 
-      <div id="authGateError" class="hidden text-left text-xs bg-red-50 border border-red-200 text-red-700 rounded-xl p-3.5 leading-relaxed"></div>
+      <div id="authGateError" class="hidden text-left text-xs bg-red-50 border-l-4 border-red-600 text-red-800 p-3.5 leading-relaxed"></div>
 
-      <button id="btnGoogleLoginGate" class="w-full py-3.5 px-5 rounded-2xl bg-white hover:bg-slate-50 text-slate-800 border-2 border-slate-200 hover:border-slate-300 shadow-sm font-bold text-sm flex items-center justify-center gap-3 transition cursor-pointer">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
+      <button id="btnGoogleLoginGate" class="w-full py-3.5 px-5 bg-[#051C2C] hover:bg-[#0E2A3F] text-white font-semibold text-sm flex items-center justify-center gap-3 rounded-xs transition cursor-pointer shadow-sm">
+        <svg class="w-4 h-4 bg-white rounded-full p-0.5" viewBox="0 0 24 24" aria-hidden="true">
           <path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
           <path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"/>
           <path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 0 0 0 10.76l3.98-3.09z"/>
           <path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
         </svg>
-        <span>使用 Google 帳號安全登入</span>
+        <span>使用 Google 帳號驗證登入</span>
       </button>
 
-      <div class="pt-2 border-t border-slate-100 grid grid-cols-2 gap-2 text-left text-[11px] text-slate-500">
-        <div class="bg-slate-50 rounded-xl p-2.5">
-          <strong class="text-slate-700 block mb-0.5">👑 管理者權限</strong>
-          物件增刪改、狀態決策、成員帳號啟停與角色管理
+      <div class="pt-4 border-t border-[#D6DFE8] grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-600">
+        <div class="bg-[#F4F6F9] p-3 border-l-2 border-[#051C2C]">
+          <strong class="text-[#051C2C] block mb-1">管理者（Admin）</strong>
+          標的庫增刪維護、決策狀態核定、家庭成員權限控管與停權。
         </div>
-        <div class="bg-slate-50 rounded-xl p-2.5">
-          <strong class="text-slate-700 block mb-0.5">👤 一般使用者</strong>
-          瀏覽物件與地圖、AI 顧問、5維評分投票與看屋筆記
+        <div class="bg-[#F4F6F9] p-3 border-l-2 border-[#2251FF]">
+          <strong class="text-[#051C2C] block mb-1">一般使用者（User）</strong>
+          條件篩選、Google 互動地圖、AI 決策顧問、5 維度評分與看屋筆記。
         </div>
       </div>
     </div>
   </section>
 
+  <!-- MAIN APPLICATION -->
   <main id="appMain" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
-    <!-- MRT Route Visual Banner & Hard-Criteria Guardrail -->
-    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+    <!-- Executive Action Header Banner -->
+    <section class="bg-white border border-[#D6DFE8] border-l-4 border-l-[#051C2C] p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div class="space-y-1">
+        <div class="mck-kicker">EXECUTIVE SUMMARY ・ STRATEGIC MANDATE</div>
+        <h2 class="font-serif-mck text-lg sm:text-xl font-bold text-[#051C2C]">
+          鎖定 R12 後驛為 2,500 萬正 3 房平車甜蜜點，R13 凹子底主攻保值 2 房，R11 車站佈局大坪數翻轉紅利
+        </h2>
+      </div>
+      <div class="text-xs text-slate-500 shrink-0 md:text-right">
+        <div>資料基準：樂居實價登錄 × 591 市場行情</div>
+        <div class="font-semibold text-[#051C2C] mt-0.5">強制過濾：電梯大樓・平面車位・步行 ≤ 10 分</div>
+      </div>
+    </section>
+
+    <!-- Hard-Criteria Guardrail Panel -->
+    <section class="mck-card p-5 space-y-4">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <!-- Red Line Visual Route -->
         <div class="flex items-center gap-2 flex-wrap">
-          <span class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1">紅線目標區間</span>
-          <button data-station="ALL" class="station-pill active px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer">全部三站</button>
+          <span class="mck-kicker mr-1">MRT CORRIDOR</span>
+          <button data-station="ALL" class="station-pill active px-3 py-1.5 text-xs font-semibold transition cursor-pointer">全區三站</button>
           <div class="flex items-center gap-1.5">
-            <button data-station="R11 高雄車站" class="station-pill px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer">R11 高雄車站</button>
-            <span class="text-red-400 font-bold text-xs">━</span>
-            <button data-station="R12 後驛" class="station-pill px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer">R12 後驛</button>
-            <span class="text-red-400 font-bold text-xs">━</span>
-            <button data-station="R13 凹子底" class="station-pill px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer">R13 凹子底</button>
+            <button data-station="R11 高雄車站" class="station-pill px-3 py-1.5 text-xs font-semibold transition cursor-pointer">R11 高雄車站</button>
+            <span class="text-slate-400 text-xs">—</span>
+            <button data-station="R12 後驛" class="station-pill px-3 py-1.5 text-xs font-semibold transition cursor-pointer">R12 後驛</button>
+            <span class="text-slate-400 text-xs">—</span>
+            <button data-station="R13 凹子底" class="station-pill px-3 py-1.5 text-xs font-semibold transition cursor-pointer">R13 凹子底</button>
           </div>
         </div>
 
-        <!-- Quick Status & Sort -->
         <div class="flex items-center gap-2 flex-wrap">
-          <select id="filterStatus" class="text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-red-500">
-            <option value="ALL">全部決策狀態</option>
-            <option value="列為首選">⭐ 列為首選</option>
-            <option value="待看屋">📋 待看屋</option>
-            <option value="已預約">📅 已預約</option>
-            <option value="已看屋">👀 已看屋</option>
-            <option value="淘汰">❌ 淘汰</option>
+          <select id="filterStatus" class="text-xs bg-white border border-[#D6DFE8] rounded-xs px-3 py-1.5 font-medium text-[#051C2C] focus:outline-none focus:border-[#2251FF]">
+            <option value="ALL">決策狀態：全部</option>
+            <option value="列為首選">列為首選</option>
+            <option value="待看屋">待看屋</option>
+            <option value="已預約">已預約</option>
+            <option value="已看屋">已看屋</option>
+            <option value="淘汰">淘汰</option>
           </select>
-          <select id="sortBy" class="text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-red-500">
-            <option value="ai_score">排序：AI 綜合推薦</option>
+          <select id="sortBy" class="text-xs bg-white border border-[#D6DFE8] rounded-xs px-3 py-1.5 font-medium text-[#051C2C] focus:outline-none focus:border-[#2251FF]">
+            <option value="ai_score">排序：AI 綜合評級</option>
             <option value="price_asc">排序：總價低 → 高</option>
             <option value="walk_asc">排序：步行捷運最近</option>
             <option value="age_asc">排序：屋齡最新</option>
-            <option value="family_desc">排序：家人評分最高</option>
+            <option value="family_desc">排序：家庭評分最高</option>
           </select>
-          <button id="btnResetFilters" class="text-xs text-slate-500 hover:text-red-600 px-2 py-1.5 font-medium cursor-pointer">重設預設條件</button>
+          <button id="btnResetFilters" class="text-xs text-[#2251FF] hover:underline px-2 py-1.5 font-semibold cursor-pointer">重設基準條件</button>
         </div>
       </div>
 
       <!-- Sliders & Must-Have Toggles -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 pt-3 border-t border-slate-100">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 pt-3.5 border-t border-[#E6ECF2]">
         <div>
-          <div class="flex justify-between text-xs font-semibold mb-1">
+          <div class="flex justify-between text-xs font-medium mb-1">
             <span class="text-slate-600">總價上限</span>
-            <span class="text-red-600 font-bold"><span id="valMaxPrice">2,500</span> 萬以下</span>
+            <span class="text-[#051C2C] font-bold">≤ <span id="valMaxPrice">2,500</span> 萬</span>
           </div>
-          <input id="filterMaxPrice" type="range" min="1500" max="3200" step="50" value="2500" class="w-full accent-red-600 cursor-pointer" />
+          <input id="filterMaxPrice" type="range" min="1500" max="3200" step="50" value="2500" class="w-full accent-[#2251FF] cursor-pointer" />
         </div>
 
         <div>
-          <div class="flex justify-between text-xs font-semibold mb-1">
+          <div class="flex justify-between text-xs font-medium mb-1">
             <span class="text-slate-600">步行捷運上限</span>
-            <span class="text-red-600 font-bold">≤ <span id="valMaxWalk">10</span> 分鐘</span>
+            <span class="text-[#051C2C] font-bold">≤ <span id="valMaxWalk">10</span> 分鐘</span>
           </div>
-          <input id="filterMaxWalk" type="range" min="3" max="15" step="1" value="10" class="w-full accent-red-600 cursor-pointer" />
+          <input id="filterMaxWalk" type="range" min="3" max="15" step="1" value="10" class="w-full accent-[#2251FF] cursor-pointer" />
         </div>
 
         <div>
-          <div class="flex justify-between text-xs font-semibold mb-1">
+          <div class="flex justify-between text-xs font-medium mb-1">
             <span class="text-slate-600">屋齡上限</span>
-            <span class="text-red-600 font-bold">≤ <span id="valMaxAge">5</span> 年</span>
+            <span class="text-[#051C2C] font-bold">≤ <span id="valMaxAge">5</span> 年</span>
           </div>
-          <input id="filterMaxAge" type="range" min="1" max="15" step="1" value="5" class="w-full accent-red-600 cursor-pointer" />
+          <input id="filterMaxAge" type="range" min="1" max="15" step="1" value="5" class="w-full accent-[#2251FF] cursor-pointer" />
         </div>
 
         <div class="flex items-center gap-2 sm:col-span-2 lg:col-span-2 flex-wrap">
-          <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer select-none">
-            <input id="filterElevatorOnly" type="checkbox" checked class="w-4 h-4 accent-red-600 rounded" />
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-[#F4F6F9] border border-[#D6DFE8] text-xs font-semibold text-[#051C2C] cursor-pointer select-none">
+            <input id="filterElevatorOnly" type="checkbox" checked class="w-3.5 h-3.5 accent-[#2251FF]" />
             <span>限電梯大樓</span>
           </label>
-          <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer select-none">
-            <input id="filterFlatParkingOnly" type="checkbox" checked class="w-4 h-4 accent-red-600 rounded" />
-            <span>必備汽車平面車位</span>
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-[#F4F6F9] border border-[#D6DFE8] text-xs font-semibold text-[#051C2C] cursor-pointer select-none">
+            <input id="filterFlatParkingOnly" type="checkbox" checked class="w-3.5 h-3.5 accent-[#2251FF]" />
+            <span>必備平面車位</span>
           </label>
           <div class="relative flex-1 min-w-[140px]">
-            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-            <input id="filterKeyword" type="text" placeholder="搜尋社區/建商/路名..." class="w-full pl-8 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-red-500" />
+            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+            <input id="filterKeyword" type="text" placeholder="搜尋社區、建商或路段..." class="w-full pl-8 pr-3 py-1.5 bg-white border border-[#D6DFE8] text-xs focus:outline-none focus:border-[#2251FF]" />
           </div>
         </div>
       </div>
     </section>
 
-    <!-- KPI Cards -->
-    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-        <div class="flex items-center justify-between text-slate-500 text-xs font-semibold mb-1">
-          <span>符合條件物件</span>
-          <i data-lucide="building-2" class="w-4 h-4 text-red-500"></i>
+    <!-- McKinsey Executive KPI Row -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="mck-card mck-card-accent p-4">
+        <div class="mck-kicker text-slate-500">QUALIFIED PIPELINE</div>
+        <div class="text-xs font-semibold text-slate-600 mt-0.5">符合條件標的數</div>
+        <div class="mt-2 flex items-baseline gap-1.5">
+          <span class="font-serif-mck text-3xl font-bold text-[#051C2C]" id="kpiCount">0</span>
+          <span class="text-xs text-slate-500">案</span>
         </div>
-        <div class="text-2xl font-extrabold text-slate-900"><span id="kpiCount">0</span> <span class="text-xs font-medium text-slate-400">案</span></div>
-        <div class="text-xs text-slate-500 mt-1" id="kpiStationBreakdown">載入中...</div>
+        <div class="text-[11px] text-slate-500 mt-1.5 pt-1.5 border-t border-[#E6ECF2]" id="kpiStationBreakdown">載入中...</div>
       </div>
 
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-        <div class="flex items-center justify-between text-slate-500 text-xs font-semibold mb-1">
-          <span>家庭首選清單</span>
-          <i data-lucide="star" class="w-4 h-4 text-amber-500"></i>
+      <div class="mck-card mck-card-accent p-4" style="border-top-color: #2251FF;">
+        <div class="mck-kicker">SHORTLISTED</div>
+        <div class="text-xs font-semibold text-slate-600 mt-0.5">家庭首選核心清單</div>
+        <div class="mt-2 flex items-baseline gap-1.5">
+          <span class="font-serif-mck text-3xl font-bold text-[#2251FF]" id="kpiFavorites">0</span>
+          <span class="text-xs text-slate-500">案</span>
         </div>
-        <div class="text-2xl font-extrabold text-amber-600"><span id="kpiFavorites">0</span> <span class="text-xs font-medium text-slate-400">案</span></div>
-        <div class="text-xs text-slate-500 mt-1">家人投票 & 評分同步雲端</div>
+        <div class="text-[11px] text-slate-500 mt-1.5 pt-1.5 border-t border-[#E6ECF2]">由管理者核定・全體即時同步</div>
       </div>
 
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-        <div class="flex items-center justify-between text-slate-500 text-xs font-semibold mb-1">
-          <span>篩選平均總價</span>
-          <i data-lucide="wallet" class="w-4 h-4 text-emerald-600"></i>
+      <div class="mck-card mck-card-accent p-4">
+        <div class="mck-kicker text-slate-500">AVERAGE VALUATION</div>
+        <div class="text-xs font-semibold text-slate-600 mt-0.5">篩選平均總價</div>
+        <div class="mt-2 flex items-baseline gap-1.5">
+          <span class="font-serif-mck text-3xl font-bold text-[#051C2C]" id="kpiAvgPrice">-</span>
+          <span class="text-xs text-slate-500">萬元</span>
         </div>
-        <div class="text-2xl font-extrabold text-slate-900"><span id="kpiAvgPrice">-</span> <span class="text-xs font-medium text-slate-400">萬</span></div>
-        <div class="text-xs text-slate-500 mt-1" id="kpiAvgUnit">平均單價 - 萬/坪</div>
+        <div class="text-[11px] text-slate-500 mt-1.5 pt-1.5 border-t border-[#E6ECF2]" id="kpiAvgUnit">平均單價 - 萬/坪</div>
       </div>
 
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-        <div class="flex items-center justify-between text-slate-500 text-xs font-semibold mb-1">
-          <span>平均步行捷運</span>
-          <i data-lucide="footprints" class="w-4 h-4 text-blue-600"></i>
+      <div class="mck-card mck-card-accent p-4">
+        <div class="mck-kicker text-slate-500">TRANSIT PROXIMITY</div>
+        <div class="text-xs font-semibold text-slate-600 mt-0.5">平均步行至捷運站</div>
+        <div class="mt-2 flex items-baseline gap-1.5">
+          <span class="font-serif-mck text-3xl font-bold text-[#051C2C]" id="kpiAvgWalk">-</span>
+          <span class="text-xs text-slate-500">分鐘</span>
         </div>
-        <div class="text-2xl font-extrabold text-slate-900"><span id="kpiAvgWalk">-</span> <span class="text-xs font-medium text-slate-400">分鐘</span></div>
-        <div class="text-xs text-slate-500 mt-1">全部嚴格 ≤ 10 分鐘步行圈</div>
+        <div class="text-[11px] text-slate-500 mt-1.5 pt-1.5 border-t border-[#E6ECF2]">全數符合 750 公尺內步行圈</div>
       </div>
     </section>
 
-    <!-- Primary Tabs -->
-    <nav class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
-      <button data-tab="listings" class="main-tab active shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer">
+    <!-- McKinsey Underline Navigation Tabs -->
+    <nav class="flex items-center gap-6 border-b border-[#D6DFE8] overflow-x-auto no-scrollbar">
+      <button data-tab="listings" class="main-tab active shrink-0 inline-flex items-center gap-2 py-3 text-sm font-bold transition cursor-pointer">
         <i data-lucide="layout-grid" class="w-4 h-4"></i>
-        <span>精選物件與決策</span>
+        <span>標的評估總覽</span>
       </button>
-      <button data-tab="agent" class="main-tab shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer">
+      <button data-tab="agent" class="main-tab shrink-0 inline-flex items-center gap-2 py-3 text-sm font-bold transition cursor-pointer">
         <i data-lucide="bot" class="w-4 h-4"></i>
-        <span>找房 AI Agent 顧問</span>
+        <span>AI 策略顧問</span>
       </button>
-      <button data-tab="map" class="main-tab shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer">
+      <button data-tab="map" class="main-tab shrink-0 inline-flex items-center gap-2 py-3 text-sm font-bold transition cursor-pointer">
         <i data-lucide="map-pin" class="w-4 h-4"></i>
-        <span>紅線捷運地圖</span>
+        <span>紅線區位地圖</span>
       </button>
-      <button data-tab="compare" class="main-tab shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer">
+      <button data-tab="compare" class="main-tab shrink-0 inline-flex items-center gap-2 py-3 text-sm font-bold transition cursor-pointer">
         <i data-lucide="scale" class="w-4 h-4"></i>
-        <span>PK 比較與房貸試算</span>
-        <span id="pkCountBadge" class="px-1.5 py-0.5 text-[11px] rounded-full bg-red-100 text-red-700 font-extrabold">0</span>
+        <span>決策矩陣與房貸試算</span>
+        <span id="pkCountBadge" class="px-1.5 py-0.5 text-[10px] bg-[#051C2C] text-white font-bold">0</span>
       </button>
-      <button data-tab="portals" class="main-tab shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer">
+      <button data-tab="portals" class="main-tab shrink-0 inline-flex items-center gap-2 py-3 text-sm font-bold transition cursor-pointer">
         <i data-lucide="external-link" class="w-4 h-4"></i>
-        <span>樂居 & 591 直達搜尋</span>
+        <span>樂居 & 591 市場來源</span>
       </button>
-      <button id="tabBtnAdmin" data-tab="admin" class="hidden main-tab shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer">
+      <button id="tabBtnAdmin" data-tab="admin" class="hidden main-tab shrink-0 inline-flex items-center gap-2 py-3 text-sm font-bold transition cursor-pointer">
         <i data-lucide="shield" class="w-4 h-4"></i>
-        <span>管理者後台</span>
+        <span>管理者權限中心</span>
       </button>
     </nav>
 
@@ -281,10 +302,10 @@
       <div id="listingsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
         <!-- Populated by JS -->
       </div>
-      <div id="emptyListings" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-12 text-center space-y-3">
-        <i data-lucide="search-x" class="w-10 h-10 text-slate-300 mx-auto"></i>
-        <p class="text-slate-600 font-semibold">目前篩選條件下沒有符合的物件</p>
-        <p class="text-xs text-slate-400">可嘗試放寬總價、步行時間或點選右上角「新增物件」匯入 591 / 樂居新案。</p>
+      <div id="emptyListings" class="hidden mck-card p-12 text-center space-y-2">
+        <i data-lucide="search-x" class="w-9 h-9 text-slate-300 mx-auto"></i>
+        <p class="text-[#051C2C] font-bold">目前篩選條件下無符合之標的</p>
+        <p class="text-xs text-slate-500">請調整上方總價、步行時間或屋齡條件，或由管理者新增 591／樂居候選案。</p>
       </div>
     </section>
 
@@ -293,141 +314,150 @@
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <!-- Left: Quick Prompts & Gemini Optional Key -->
         <div class="space-y-4">
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
-            <div class="flex items-center gap-2">
-              <div class="w-8 h-8 rounded-lg bg-red-100 text-red-600 flex items-center justify-center">
-                <i data-lucide="sparkles" class="w-4 h-4"></i>
-              </div>
-              <div>
-                <h2 class="text-sm font-extrabold text-slate-900">快捷決策指令</h2>
-                <p class="text-xs text-slate-500">即時讀取 Supabase 最新物件與家人評分</p>
-              </div>
+          <div class="mck-card mck-card-accent p-5 space-y-3">
+            <div>
+              <div class="mck-kicker">DECISION PROMPTS</div>
+              <h2 class="font-serif-mck text-base font-bold text-[#051C2C] mt-0.5">顧問級快捷分析指令</h2>
+              <p class="text-xs text-slate-500 mt-0.5">即時串聯雲端標的庫與家人評分進行量化診斷</p>
             </div>
             <div class="grid grid-cols-1 gap-2">
-              <button class="ai-prompt-btn text-left px-3 py-2.5 rounded-xl bg-slate-50 hover:bg-red-50 hover:text-red-700 border border-slate-200 text-xs font-semibold transition cursor-pointer" data-prompt="請幫我根據目前符合條件的物件，推薦綜合 CP 值最高的前 3 名並說明原因">
-                🏆 推薦 CP 值最高的前 3 名社區
+              <button class="ai-prompt-btn text-left px-3 py-2.5 bg-[#F4F6F9] hover:bg-[#051C2C] hover:text-white border border-[#D6DFE8] text-xs font-semibold transition cursor-pointer" data-prompt="請幫我根據目前符合條件的物件，推薦綜合 CP 值最高的前 3 名並說明原因">
+                01. 推薦綜合 CP 值最高前 3 名標的
               </button>
-              <button class="ai-prompt-btn text-left px-3 py-2.5 rounded-xl bg-slate-50 hover:bg-red-50 hover:text-red-700 border border-slate-200 text-xs font-semibold transition cursor-pointer" data-prompt="請比較 R11 高雄車站、R12 後驛、R13 凹子底三站的優缺點，以及 2500 萬預算各能買到什麼格局？">
-                🚇 比較 R11 / R12 / R13 三站優缺點
+              <button class="ai-prompt-btn text-left px-3 py-2.5 bg-[#F4F6F9] hover:bg-[#051C2C] hover:text-white border border-[#D6DFE8] text-xs font-semibold transition cursor-pointer" data-prompt="請比較 R11 高雄車站、R12 後驛、R13 凹子底三站的優缺點，以及 2500 萬預算各能買到什麼格局？">
+                02. R11 / R12 / R13 三站投資與自住戰略比較
               </button>
-              <button class="ai-prompt-btn text-left px-3 py-2.5 rounded-xl bg-slate-50 hover:bg-red-50 hover:text-red-700 border border-slate-200 text-xs font-semibold transition cursor-pointer" data-prompt="請幫我試算 2000 萬、2200 萬、2500 萬在貸款 8 成、30 年期、利率 2.3% 的自備款與月付金">
-                💰 試算 2,000~2,500 萬自備款與月付金
+              <button class="ai-prompt-btn text-left px-3 py-2.5 bg-[#F4F6F9] hover:bg-[#051C2C] hover:text-white border border-[#D6DFE8] text-xs font-semibold transition cursor-pointer" data-prompt="請幫我試算 2000 萬、2200 萬、2500 萬在貸款 8 成、30 年期、利率 2.3% 的自備款與月付金">
+                03. 2,000–2,500 萬財務槓桿與月付敏感度分析
               </button>
-              <button class="ai-prompt-btn text-left px-3 py-2.5 rounded-xl bg-slate-50 hover:bg-red-50 hover:text-red-700 border border-slate-200 text-xs font-semibold transition cursor-pointer" data-prompt="請整理目前家人的評分共識、最高分項目與尚未評分的待看社區">
-                👨‍👩‍👧‍👦 彙整家人評分共識與待看進度
+              <button class="ai-prompt-btn text-left px-3 py-2.5 bg-[#F4F6F9] hover:bg-[#051C2C] hover:text-white border border-[#D6DFE8] text-xs font-semibold transition cursor-pointer" data-prompt="請整理目前家人的評分共識、最高分項目與尚未評分的待看社區">
+                04. 彙整家庭成員評分共識與看屋進度
               </button>
-              <button class="ai-prompt-btn text-left px-3 py-2.5 rounded-xl bg-slate-50 hover:bg-red-50 hover:text-red-700 border border-slate-200 text-xs font-semibold transition cursor-pointer" data-prompt="請給我一份高雄 5 年內電梯大樓＋平面車位的現場看屋盡調必問清單">
-                🔍 產生現場看屋盡調必問清單
+              <button class="ai-prompt-btn text-left px-3 py-2.5 bg-[#F4F6F9] hover:bg-[#051C2C] hover:text-white border border-[#D6DFE8] text-xs font-semibold transition cursor-pointer" data-prompt="請給我一份高雄 5 年內電梯大樓＋平面車位的現場看屋盡調必問清單">
+                05. 產出現地看屋盡職調查（DD）核檢清單
               </button>
             </div>
           </div>
 
           <!-- Optional Gemini API Key Box -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+          <div class="mck-card p-5 space-y-3">
             <div class="flex items-center justify-between">
-              <h3 class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
-                <i data-lucide="cpu" class="w-4 h-4 text-indigo-600"></i>
-                進階模式：串接 Gemini API（選填）
+              <h3 class="text-xs font-bold text-[#051C2C] flex items-center gap-1.5">
+                <i data-lucide="cpu" class="w-4 h-4 text-[#2251FF]"></i>
+                進階語意模式：Gemini API（選填）
               </h3>
-              <span id="geminiModeTag" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">內建引擎運行中</span>
+              <span id="geminiModeTag" class="text-[10px] font-bold px-2 py-0.5 bg-[#F0F4FF] text-[#2251FF] border border-[#2251FF]/20">內建引擎</span>
             </div>
             <p class="text-xs text-slate-500 leading-relaxed">
-              免金鑰即可使用內建即時分析引擎。若想進行自由深度對談，可填入自己的 Gemini API Key（僅存於您的瀏覽器 localStorage，絕不上傳伺服器）。
+              免金鑰即可運行內建量化分析引擎。若需開放式深度諮詢，可填入個人 Gemini API Key（僅存於本地瀏覽器 <code>localStorage</code>，不上傳伺服器）。
             </p>
             <div class="flex gap-2">
-              <input id="geminiApiKeyInput" type="password" placeholder="貼上 AIza... (選填)" class="flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-              <button id="btnSaveGeminiKey" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold cursor-pointer">套用</button>
+              <input id="geminiApiKeyInput" type="password" placeholder="貼上 AIza... (選填)" class="flex-1 px-3 py-1.5 bg-white border border-[#D6DFE8] text-xs focus:outline-none focus:border-[#2251FF]" />
+              <button id="btnSaveGeminiKey" class="px-3 py-1.5 bg-[#051C2C] hover:bg-[#0E2A3F] text-white text-xs font-semibold cursor-pointer">套用</button>
             </div>
           </div>
         </div>
 
         <!-- Right: Chat Window -->
-        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col h-[600px]">
-          <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+        <div class="lg:col-span-2 mck-card flex flex-col h-[600px]">
+          <div class="px-5 py-3.5 border-b border-[#D6DFE8] bg-[#051C2C] text-white flex items-center justify-between">
             <div class="flex items-center gap-2.5">
-              <div class="w-9 h-9 rounded-full bg-gradient-to-br from-red-600 to-rose-500 text-white flex items-center justify-center shadow-sm">
-                <i data-lucide="bot" class="w-5 h-5"></i>
+              <div class="w-8 h-8 bg-[#2251FF] text-white flex items-center justify-center">
+                <i data-lucide="bot" class="w-4 h-4"></i>
               </div>
               <div>
-                <div class="text-sm font-extrabold text-slate-900">高雄紅線購屋 AI 顧問</div>
-                <div class="text-xs text-slate-500">已同步 Supabase 家庭物件庫與實價行情</div>
+                <div class="text-sm font-bold">高雄紅線購屋策略 AI 顧問</div>
+                <div class="text-[11px] text-slate-300">即時連結 Supabase 家庭標的庫與實價行情</div>
               </div>
             </div>
-            <button id="btnLoadAiLogs" class="text-xs font-semibold text-slate-500 hover:text-red-600 flex items-center gap-1 cursor-pointer">
+            <button id="btnLoadAiLogs" class="text-xs font-medium text-slate-300 hover:text-white flex items-center gap-1 cursor-pointer">
               <i data-lucide="history" class="w-3.5 h-3.5"></i>
-              載入家人歷史提問
+              調閱家庭歷史分析
             </button>
           </div>
 
-          <div id="chatMessages" class="flex-1 overflow-y-auto p-5 space-y-4 bg-slate-50/50">
-            <!-- Initial greeting populated by JS -->
-          </div>
+          <div id="chatMessages" class="flex-1 overflow-y-auto p-5 space-y-4 bg-[#F4F6F9]"></div>
 
-          <form id="chatForm" class="p-3.5 border-t border-slate-200 bg-white rounded-b-2xl flex gap-2">
-            <input id="chatInput" type="text" placeholder="問我任何找房問題，例如：聯茂知裏和遠雄PARK 16怎麼選？" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" autocomplete="off" />
-            <button type="submit" class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-bold flex items-center gap-1.5 shadow-sm transition cursor-pointer">
-              <span>傳送</span>
-              <i data-lucide="send" class="w-4 h-4"></i>
+          <form id="chatForm" class="p-3.5 border-t border-[#D6DFE8] bg-white flex gap-2">
+            <input id="chatInput" type="text" placeholder="請輸入您的決策提問，例如：聯茂知裏與遠雄 PARK 16 應如何取捨？" class="flex-1 px-3.5 py-2 bg-[#F4F6F9] border border-[#D6DFE8] text-sm focus:outline-none focus:border-[#2251FF] focus:bg-white" autocomplete="off" />
+            <button type="submit" class="px-5 py-2 bg-[#2251FF] hover:bg-[#1639C6] text-white text-sm font-semibold flex items-center gap-1.5 transition cursor-pointer">
+              <span>分析</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
             </button>
           </form>
         </div>
       </div>
     </section>
 
-    <!-- TAB 3: Interactive MRT Map -->
+    <!-- TAB 3: Interactive MRT Map (Google Maps / NLSC Taiwan / OSM) -->
     <section id="tab-map" class="tab-panel hidden">
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="px-5 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+      <div class="mck-card overflow-hidden">
+        <div class="px-5 py-4 border-b border-[#D6DFE8] bg-white flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div>
-            <h2 class="text-sm font-extrabold text-slate-900">高雄捷運紅線 R11–R13 步行 10 分鐘（750m）生活圈地圖</h2>
-            <p class="text-xs text-slate-500">紅圈為各捷運站半徑 750 公尺步行 10 分鐘範圍；點擊地標查看社區詳情與樂居 / 591 連結。</p>
+            <div class="mck-kicker">GEOGRAPHIC COVERAGE ・ 750M WALKING CATCHMENT</div>
+            <h2 class="font-serif-mck text-base font-bold text-[#051C2C] mt-0.5">高雄捷運紅線 R11–R13 步行 10 分鐘生活圈分佈圖</h2>
+            <p class="text-xs text-slate-500 mt-0.5">支援切換 Google Maps 街道圖、臺灣通用電子地圖（內政部國土測繪中心）與 OpenStreetMap；點擊標記可開啟 Google Maps 導航。</p>
           </div>
-          <div class="flex items-center gap-3 text-xs font-semibold">
-            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-red-600 inline-block"></span> 捷運站</span>
-            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-amber-500 inline-block"></span> 家庭首選</span>
-            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-blue-600 inline-block"></span> 待看/一般</span>
+          <div class="flex items-center gap-2 flex-wrap">
+            <!-- Quick focus buttons -->
+            <button onclick="focusMapStation('ALL')" class="px-2.5 py-1 text-xs font-semibold bg-[#051C2C] text-white hover:bg-[#0E2A3F] cursor-pointer">三站全覽</button>
+            <button onclick="focusMapStation('R11 高雄車站')" class="px-2.5 py-1 text-xs font-semibold bg-[#F4F6F9] hover:bg-[#E6ECF2] text-[#051C2C] border border-[#D6DFE8] cursor-pointer">聚焦 R11</button>
+            <button onclick="focusMapStation('R12 後驛')" class="px-2.5 py-1 text-xs font-semibold bg-[#F4F6F9] hover:bg-[#E6ECF2] text-[#051C2C] border border-[#D6DFE8] cursor-pointer">聚焦 R12</button>
+            <button onclick="focusMapStation('R13 凹子底')" class="px-2.5 py-1 text-xs font-semibold bg-[#F4F6F9] hover:bg-[#E6ECF2] text-[#051C2C] border border-[#D6DFE8] cursor-pointer">聚焦 R13</button>
           </div>
         </div>
-        <div id="mrtMap" class="w-full h-[540px] z-10"></div>
+        <div class="px-5 py-2 bg-[#F4F6F9] border-b border-[#D6DFE8] flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-slate-600">
+          <div class="flex items-center gap-4">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#E11D48] inline-block"></span> 捷運紅線站點（虛線圈 = 750m）</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 bg-[#B45309] inline-block"></span> 家庭首選</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 bg-[#2251FF] inline-block"></span> 候選標的</span>
+          </div>
+          <span class="text-slate-500">右上角圖層按鈕可隨時切換底圖（Google / 國土測繪 / OSM）</span>
+        </div>
+        <div id="mrtMap" class="w-full h-[580px] z-10"></div>
       </div>
     </section>
 
-    <!-- TAB 4: PK Compare & Mortgage Calculator -->
+    <!-- TAB 4: Decision Matrix & Mortgage Calculator -->
     <section id="tab-compare" class="tab-panel hidden space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <!-- Radar Chart -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col">
-          <h2 class="text-sm font-extrabold text-slate-900 mb-1">五維度家庭評分雷達圖</h2>
-          <p class="text-xs text-slate-500 mb-4">在物件卡片勾選「加入 PK」（最多 3 案），未勾選時自動顯示前 3 推薦案。</p>
+        <div class="mck-card mck-card-accent p-5 flex flex-col">
+          <div class="mck-kicker">MULTI-CRITERIA EVALUATION</div>
+          <h2 class="font-serif-mck text-base font-bold text-[#051C2C] mt-0.5 mb-1">五維度家庭評分雷達圖</h2>
+          <p class="text-xs text-slate-500 mb-4">勾選「加入比較」（最多 3 案），未勾選時自動呈現 AI 評級前 3 名。</p>
           <div class="flex-1 flex items-center justify-center min-h-[280px]">
             <canvas id="pkRadarChart"></canvas>
           </div>
         </div>
 
         <!-- Side-by-side Table -->
-        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm overflow-x-auto">
+        <div class="lg:col-span-2 mck-card mck-card-accent p-5 overflow-x-auto">
           <div class="flex items-center justify-between mb-3">
-            <h2 class="text-sm font-extrabold text-slate-900">物件規格與決策 PK 表</h2>
-            <button id="btnClearPk" class="text-xs font-semibold text-slate-500 hover:text-red-600 cursor-pointer">清空 PK 勾選</button>
+            <div>
+              <div class="mck-kicker">SIDE-BY-SIDE BENCHMARK</div>
+              <h2 class="font-serif-mck text-base font-bold text-[#051C2C] mt-0.5">候選標的規格與財務決策矩陣</h2>
+            </div>
+            <button id="btnClearPk" class="text-xs font-semibold text-[#2251FF] hover:underline cursor-pointer">重設比較清單</button>
           </div>
           <div id="pkTableContainer"></div>
         </div>
       </div>
 
       <!-- Mortgage Calculator -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-        <div class="flex items-center gap-2 mb-4">
-          <i data-lucide="calculator" class="w-5 h-5 text-red-600"></i>
-          <h2 class="text-sm font-extrabold text-slate-900">2,500 萬內購屋房貸與自備款試算器</h2>
+      <div class="mck-card mck-card-accent p-5">
+        <div class="mb-4">
+          <div class="mck-kicker">FINANCIAL SENSITIVITY MODEL</div>
+          <h2 class="font-serif-mck text-base font-bold text-[#051C2C] mt-0.5">購屋自備款與本息攤還現金流試算</h2>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">房屋總價（萬元）</label>
-            <input id="calcPrice" type="number" value="2200" min="500" max="5000" step="10" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold" />
+            <label class="block text-xs font-semibold text-slate-600 mb-1">目標總價（萬元）</label>
+            <input id="calcPrice" type="number" value="2200" min="500" max="5000" step="10" class="w-full px-3 py-2 bg-white border border-[#D6DFE8] text-sm font-bold text-[#051C2C]" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">貸款成數（%）</label>
-            <select id="calcLtv" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">貸款成數（LTV %）</label>
+            <select id="calcLtv" class="w-full px-3 py-2 bg-white border border-[#D6DFE8] text-sm font-bold text-[#051C2C]">
               <option value="80" selected>80%（首購標準）</option>
               <option value="75">75%</option>
               <option value="70">70%</option>
@@ -436,7 +466,7 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">貸款年限</label>
-            <select id="calcYears" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold">
+            <select id="calcYears" class="w-full px-3 py-2 bg-white border border-[#D6DFE8] text-sm font-bold text-[#051C2C]">
               <option value="30" selected>30 年期</option>
               <option value="40">40 年期</option>
               <option value="20">20 年期</option>
@@ -444,25 +474,25 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">年利率（%）</label>
-            <input id="calcRate" type="number" value="2.30" min="1.5" max="5.0" step="0.05" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold" />
+            <input id="calcRate" type="number" value="2.30" min="1.5" max="5.0" step="0.05" class="w-full px-3 py-2 bg-white border border-[#D6DFE8] text-sm font-bold text-[#051C2C]" />
           </div>
         </div>
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 bg-slate-50 rounded-xl p-4 border border-slate-200">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 bg-[#051C2C] text-white p-5">
           <div>
-            <div class="text-xs text-slate-500">預估自備款（頭期）</div>
-            <div class="text-lg font-extrabold text-slate-900" id="resDownPayment">-</div>
+            <div class="text-[11px] text-slate-300 uppercase tracking-wider">預估自備款（頭期）</div>
+            <div class="font-serif-mck text-xl font-bold mt-1" id="resDownPayment">-</div>
           </div>
           <div>
-            <div class="text-xs text-slate-500">貸款總金額</div>
-            <div class="text-lg font-extrabold text-slate-900" id="resLoanAmount">-</div>
+            <div class="text-[11px] text-slate-300 uppercase tracking-wider">貸款總金額</div>
+            <div class="font-serif-mck text-xl font-bold mt-1" id="resLoanAmount">-</div>
           </div>
           <div>
-            <div class="text-xs text-slate-500">每月本息攤還</div>
-            <div class="text-lg font-extrabold text-red-600" id="resMonthly">-</div>
+            <div class="text-[11px] text-slate-300 uppercase tracking-wider">每月本息攤還</div>
+            <div class="font-serif-mck text-xl font-bold text-[#00A9F4] mt-1" id="resMonthly">-</div>
           </div>
           <div>
-            <div class="text-xs text-slate-500">建議家庭月收入（收支比 35%）</div>
-            <div class="text-lg font-extrabold text-emerald-700" id="resIncome">-</div>
+            <div class="text-[11px] text-slate-300 uppercase tracking-wider">建議家庭月收入（35%）</div>
+            <div class="font-serif-mck text-xl font-bold text-emerald-400 mt-1" id="resIncome">-</div>
           </div>
         </div>
       </div>
@@ -470,299 +500,300 @@
 
     <!-- TAB 5: Live Portals (Leju & 591) -->
     <section id="tab-portals" class="tab-panel hidden space-y-5">
-      <div class="bg-gradient-to-r from-slate-900 to-slate-800 rounded-2xl p-6 text-white shadow-sm">
-        <h2 class="text-lg font-extrabold mb-1">樂居 (LEJU) & 591 房屋交易網 — 一鍵精準直達搜尋</h2>
-        <p class="text-xs sm:text-sm text-slate-300">由於 591 與樂居防爬蟲保護機制，點擊下方卡片即可直接以「高雄市・紅線 R11–R13・2500 萬以下・5 年內・電梯大樓」條件開啟即時在售頁面；看到心儀物件後，點擊右上角「新增物件」即可存入家庭 Supabase 資料庫共同評分！</p>
+      <div class="bg-[#051C2C] text-white p-6 border-l-4 border-l-[#2251FF]">
+        <div class="text-[11px] font-bold tracking-widest uppercase text-[#00A9F4] mb-1">PRIMARY MARKET INTELLIGENCE</div>
+        <h2 class="font-serif-mck text-lg font-bold mb-1">樂居 (LEJU) 實價登錄 & 591 房屋交易網 — 精準條件直達</h2>
+        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">一鍵開啟已預設「高雄市・紅線 R11–R13・總價 ≤ 2,500 萬・屋齡 ≤ 5 年・電梯大樓」之外部平台；發掘合適個案後，由管理者點擊「新增標的」即可納入家庭資料庫進行五維度評估。</p>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
         <!-- R11 -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="mck-card mck-card-accent p-5 space-y-4">
           <div class="flex items-center justify-between">
-            <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-red-50 text-red-700 border border-red-200">R11 高雄車站</span>
-            <span class="text-xs text-slate-400">三民區 / 新興區</span>
+            <span class="px-2 py-0.5 text-xs font-bold bg-[#051C2C] text-white">R11 高雄車站</span>
+            <span class="text-xs text-slate-500">三民區 / 新興區</span>
           </div>
           <div>
-            <h3 class="font-bold text-slate-900">站前特區・71期重劃區</h3>
-            <p class="text-xs text-slate-500 mt-1">單價約 40–45 萬/坪。2,500 萬預算容易入手正 3 房平車新成屋，享五鐵共構與綠園道翻轉紅利。</p>
+            <h3 class="font-serif-mck font-bold text-[#051C2C]">站前特區・71 期重劃區</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">單價區間約 40–45 萬/坪。2,500 萬預算具高度空間優勢，易取得 42–46 坪正 3 房平車新成屋，受惠五鐵共構長期都更。</p>
           </div>
           <div class="flex flex-col gap-2">
-            <a href="https://www.leju.com.tw/page_search_result?keyword=%E9%AB%98%E9%9B%84%E8%BB%8A%E7%AB%99" target="_blank" rel="noopener" class="w-full py-2.5 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold flex items-center justify-between transition">
-              <span>前往樂居查 R11 實價與社區</span>
-              <i data-lucide="external-link" class="w-4 h-4"></i>
+            <a href="https://www.leju.com.tw/page_search_result?keyword=%E9%AB%98%E9%9B%84%E8%BB%8A%E7%AB%99" target="_blank" rel="noopener" class="w-full py-2 px-3 bg-[#F4F6F9] hover:bg-[#051C2C] hover:text-white text-[#051C2C] border border-[#D6DFE8] text-xs font-semibold flex items-center justify-between transition">
+              <span>查詢樂居 R11 社區與實價登錄</span>
+              <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
             </a>
-            <a href="https://sale.591.com.tw/?shType=list&regionid=17&price=0_2500&houseage=1&shape=2&keywords=%E9%AB%98%E9%9B%84%E8%BB%8A%E7%AB%99" target="_blank" rel="noopener" class="w-full py-2.5 px-3 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200 text-xs font-bold flex items-center justify-between transition">
-              <span>前往 591 查 R11（≤2500萬・5年內大樓）</span>
-              <i data-lucide="external-link" class="w-4 h-4"></i>
+            <a href="https://sale.591.com.tw/?shType=list&regionid=17&price=0_2500&houseage=1&shape=2&keywords=%E9%AB%98%E9%9B%84%E8%BB%8A%E7%AB%99" target="_blank" rel="noopener" class="w-full py-2 px-3 bg-[#F4F6F9] hover:bg-[#2251FF] hover:text-white text-[#051C2C] border border-[#D6DFE8] text-xs font-semibold flex items-center justify-between transition">
+              <span>查詢 591 R11（≤2500萬・5年內大樓）</span>
+              <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
             </a>
           </div>
         </div>
 
         <!-- R12 -->
-        <div class="bg-white rounded-2xl border-2 border-red-200 p-5 shadow-sm space-y-4 relative">
-          <span class="absolute -top-2.5 right-4 px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-red-600 text-white shadow-sm">2500萬甜蜜點</span>
+        <div class="mck-card mck-card-accent p-5 space-y-4 relative" style="border-top-color: #2251FF;">
+          <span class="absolute top-3 right-3 px-2 py-0.5 text-[10px] font-bold tracking-wider uppercase bg-[#2251FF] text-white">核心推薦甜蜜點</span>
           <div class="flex items-center justify-between">
-            <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-red-50 text-red-700 border border-red-200">R12 後驛站</span>
-            <span class="text-xs text-slate-400">三民區・高醫商圈</span>
+            <span class="px-2 py-0.5 text-xs font-bold bg-[#051C2C] text-white">R12 後驛站</span>
+            <span class="text-xs text-slate-500">三民區・高醫商圈</span>
           </div>
           <div>
-            <h3 class="font-bold text-slate-900">後驛・高醫・三民公園生活圈</h3>
-            <p class="text-xs text-slate-500 mt-1">單價約 42–49 萬/坪。2,500 萬內選擇最多元，可兼顧屋齡 1–5 年、正 3 房、平面車位與步行 3–7 分鐘捷運。</p>
+            <h3 class="font-serif-mck font-bold text-[#051C2C]">後驛・高醫・三民公園生活圈</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">單價區間約 42–49 萬/坪。2,500 萬預算最均衡區段，可同時達成 1–5 年新成屋、正 3 房、平面車位與步行 3–7 分鐘捷運。</p>
           </div>
           <div class="flex flex-col gap-2">
-            <a href="https://www.leju.com.tw/page_search_result?keyword=%E5%BE%8C%E9%A9%9B" target="_blank" rel="noopener" class="w-full py-2.5 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold flex items-center justify-between transition">
-              <span>前往樂居查 R12 後驛社區</span>
-              <i data-lucide="external-link" class="w-4 h-4"></i>
+            <a href="https://www.leju.com.tw/page_search_result?keyword=%E5%BE%8C%E9%A9%9B" target="_blank" rel="noopener" class="w-full py-2 px-3 bg-[#F4F6F9] hover:bg-[#051C2C] hover:text-white text-[#051C2C] border border-[#D6DFE8] text-xs font-semibold flex items-center justify-between transition">
+              <span>查詢樂居 R12 後驛社區與實價</span>
+              <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
             </a>
-            <a href="https://sale.591.com.tw/?shType=list&regionid=17&price=0_2500&houseage=1&shape=2&keywords=%E5%BE%8C%E9%A9%9B" target="_blank" rel="noopener" class="w-full py-2.5 px-3 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200 text-xs font-bold flex items-center justify-between transition">
-              <span>前往 591 查 R12（≤2500萬・5年內大樓）</span>
-              <i data-lucide="external-link" class="w-4 h-4"></i>
+            <a href="https://sale.591.com.tw/?shType=list&regionid=17&price=0_2500&houseage=1&shape=2&keywords=%E5%BE%8C%E9%A9%9B" target="_blank" rel="noopener" class="w-full py-2 px-3 bg-[#F4F6F9] hover:bg-[#2251FF] hover:text-white text-[#051C2C] border border-[#D6DFE8] text-xs font-semibold flex items-center justify-between transition">
+              <span>查詢 591 R12（≤2500萬・5年內大樓）</span>
+              <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
             </a>
           </div>
         </div>
 
         <!-- R13 -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="mck-card mck-card-accent p-5 space-y-4">
           <div class="flex items-center justify-between">
-            <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-red-50 text-red-700 border border-red-200">R13 凹子底站</span>
-            <span class="text-xs text-slate-400">鼓山區・農十六特區</span>
+            <span class="px-2 py-0.5 text-xs font-bold bg-[#051C2C] text-white">R13 凹子底站</span>
+            <span class="text-xs text-slate-500">鼓山區・農十六特區</span>
           </div>
           <div>
-            <h3 class="font-bold text-slate-900">農十六・凹子底森林公園・富邦BOT</h3>
-            <p class="text-xs text-slate-500 mt-1">單價約 54–65 萬/坪。保值與學區最強，2,500 萬內 5 年新成屋以「精緻 2 房＋平面車位」為主力。</p>
+            <h3 class="font-serif-mck font-bold text-[#051C2C]">農十六・森林公園・富邦 BOT</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">單價區間約 54–65 萬/坪。學區與資產抗跌性最高，惟 2,500 萬內 5 年新大樓以「精品 2 房＋平面車位」為主要可行方案。</p>
           </div>
           <div class="flex flex-col gap-2">
-            <a href="https://www.leju.com.tw/page_search_result?keyword=%E5%87%B9%E5%AD%90%E5%BA%95" target="_blank" rel="noopener" class="w-full py-2.5 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold flex items-center justify-between transition">
-              <span>前往樂居查 R13 農十六社區</span>
-              <i data-lucide="external-link" class="w-4 h-4"></i>
+            <a href="https://www.leju.com.tw/page_search_result?keyword=%E5%87%B9%E5%AD%90%E5%BA%95" target="_blank" rel="noopener" class="w-full py-2 px-3 bg-[#F4F6F9] hover:bg-[#051C2C] hover:text-white text-[#051C2C] border border-[#D6DFE8] text-xs font-semibold flex items-center justify-between transition">
+              <span>查詢樂居 R13 農十六社區與實價</span>
+              <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
             </a>
-            <a href="https://sale.591.com.tw/?shType=list&regionid=17&price=0_2500&houseage=1&shape=2&keywords=%E5%87%B9%E5%AD%90%E5%BA%95" target="_blank" rel="noopener" class="w-full py-2.5 px-3 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200 text-xs font-bold flex items-center justify-between transition">
-              <span>前往 591 查 R13（≤2500萬・5年內大樓）</span>
-              <i data-lucide="external-link" class="w-4 h-4"></i>
+            <a href="https://sale.591.com.tw/?shType=list&regionid=17&price=0_2500&houseage=1&shape=2&keywords=%E5%87%B9%E5%AD%90%E5%BA%95" target="_blank" rel="noopener" class="w-full py-2 px-3 bg-[#F4F6F9] hover:bg-[#2251FF] hover:text-white text-[#051C2C] border border-[#D6DFE8] text-xs font-semibold flex items-center justify-between transition">
+              <span>查詢 591 R13（≤2500萬・5年內大樓）</span>
+              <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
             </a>
           </div>
         </div>
       </div>
     </section>
+
     <!-- TAB 6: Admin Panel (Admin Only) -->
     <section id="tab-admin" class="tab-panel hidden space-y-5">
-      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+      <div class="mck-card mck-card-accent p-5 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
-              <i data-lucide="shield-check" class="w-5 h-5 text-red-600"></i>
-              帳號與角色權限管理（僅管理者可見）
-            </h2>
-            <p class="text-xs text-slate-500 mt-0.5">所有透過 Google 登入之成員預設為「一般使用者」；您可在此調整角色、停用帳號或預先授權成員。</p>
+            <div class="mck-kicker">ACCESS GOVERNANCE ・ ADMIN ONLY</div>
+            <h2 class="font-serif-mck text-base font-bold text-[#051C2C] mt-0.5">Google 帳號與角色權限治理中心</h2>
+            <p class="text-xs text-slate-500 mt-0.5">所有透過 Google 登入之成員預設為「一般使用者」；管理者可於此授權家庭成員、調整角色或即時停權。</p>
           </div>
-          <button id="btnRefreshUsers" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">
+          <button id="btnRefreshUsers" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#F4F6F9] hover:bg-[#E6ECF2] text-[#051C2C] border border-[#D6DFE8] text-xs font-semibold cursor-pointer">
             <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
             重新整理名單
           </button>
         </div>
 
-        <!-- Pre-authorize user form -->
-        <form id="addUserForm" class="flex flex-col sm:flex-row gap-2 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-          <input id="newUserEmail" type="email" required placeholder="輸入家人 Google Email (例如：family@gmail.com)" class="flex-1 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-medium" />
-          <input id="newUserName" type="text" placeholder="顯示名稱（選填）" class="sm:w-40 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-medium" />
-          <select id="newUserRole" class="sm:w-32 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold">
+        <form id="addUserForm" class="flex flex-col sm:flex-row gap-2 bg-[#F4F6F9] p-3.5 border border-[#D6DFE8]">
+          <input id="newUserEmail" type="email" required placeholder="輸入家人 Google Email (例如：family@gmail.com)" class="flex-1 px-3 py-2 bg-white border border-[#D6DFE8] text-xs font-medium" />
+          <input id="newUserName" type="text" placeholder="顯示名稱（選填）" class="sm:w-40 px-3 py-2 bg-white border border-[#D6DFE8] text-xs font-medium" />
+          <select id="newUserRole" class="sm:w-32 px-3 py-2 bg-white border border-[#D6DFE8] text-xs font-bold text-[#051C2C]">
             <option value="user" selected>一般使用者</option>
             <option value="admin">管理者</option>
           </select>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold cursor-pointer">新增/設定成員</button>
+          <button type="submit" class="px-4 py-2 bg-[#051C2C] hover:bg-[#0E2A3F] text-white text-xs font-semibold cursor-pointer">新增 / 更新成員</button>
         </form>
 
-        <!-- Users table -->
         <div class="overflow-x-auto">
           <table class="w-full text-xs text-left border-collapse">
             <thead>
-              <tr class="border-b border-slate-200 bg-slate-50 text-slate-500">
+              <tr class="border-b-2 border-[#051C2C] bg-[#F4F6F9] text-[#051C2C]">
                 <th class="py-2.5 px-3 font-bold">Google 帳號</th>
                 <th class="py-2.5 px-3 font-bold">角色</th>
                 <th class="py-2.5 px-3 font-bold">狀態</th>
-                <th class="py-2.5 px-3 font-bold">最後登入</th>
-                <th class="py-2.5 px-3 font-bold text-right">管理操作</th>
+                <th class="py-2.5 px-3 font-bold">最後登入時間</th>
+                <th class="py-2.5 px-3 font-bold text-right">治理操作</th>
               </tr>
             </thead>
-            <tbody id="adminUsersTableBody" class="divide-y divide-slate-100"></tbody>
+            <tbody id="adminUsersTableBody" class="divide-y divide-[#E6ECF2]"></tbody>
           </table>
         </div>
       </div>
 
-      <!-- Security Matrix Card -->
-      <div class="bg-slate-900 text-slate-100 rounded-2xl p-5 space-y-2 text-xs">
-        <div class="font-extrabold text-sm text-white flex items-center gap-2">
-          <i data-lucide="lock" class="w-4 h-4 text-emerald-400"></i>
-          資安防護與 Supabase RLS 強制策略摘要
+      <div class="bg-[#051C2C] text-slate-200 p-5 border-l-4 border-l-[#00A9F4] space-y-2 text-xs">
+        <div class="font-bold text-sm text-white flex items-center gap-2">
+          <i data-lucide="lock" class="w-4 h-4 text-[#00A9F4]"></i>
+          資料庫層級（Supabase RLS）資安合規摘要
         </div>
         <ul class="space-y-1 text-slate-300 list-disc pl-5">
-          <li><strong>匿名封鎖</strong>：所有資料表均已撤銷 <code>anon</code> 讀取權限，未通過 Google 登入無法存取任何 API 資料。</li>
-          <li><strong>管理者專屬寫入</strong>：<code>kh_house_listings</code> 僅 <code>role = 'admin'</code> 可新增、修改、刪除物件與變更決策狀態。</li>
-          <li><strong>使用者協作權限</strong>：一般使用者可檢視物件、使用 AI 顧問、提交評分筆記，並僅能刪除自己發表的評論。</li>
-          <li><strong>即時停權</strong>：於上方名單點擊「停用」後，該帳號即使持有有效 Session 亦會立即遭資料庫 RLS 阻擋存取。</li>
+          <li><strong>零匿名暴露</strong>：全面撤銷 <code>anon</code> 讀取權限，未經 Google OAuth 驗證之請求均回傳空集合。</li>
+          <li><strong>管理者專屬寫入</strong>：<code>kh_house_listings</code> 僅 <code>role = 'admin'</code> 具備新增、編輯、核定狀態與刪除權限。</li>
+          <li><strong>一般使用者協作</strong>：已授權之家庭成員可瀏覽、使用 AI 顧問、提交 5 維度評分，並僅能刪除自己之評論。</li>
+          <li><strong>即時停權生效</strong>：停用帳號後，該使用者之所有資料庫查詢將立即被 RLS 函式阻斷。</li>
         </ul>
       </div>
     </section>
   </main>
 
-  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-center text-xs text-slate-400">
-    高雄紅線找房 AI Agent (R11–R13) ・ Google OAuth × Supabase RBAC/RLS 安全架構 ・ 僅使用公開 anon key，嚴禁匿名存取。
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 border-t border-[#D6DFE8] mt-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-500">
+    <div>高雄紅線 R11–R13 家庭購屋決策系統 ・ Executive Real Estate Advisory</div>
+    <div>Google OAuth 2.0 × Supabase RLS 安全治理架構（零私鑰前端託管）</div>
   </footer>
 
-  <!-- MODAL: Add New Listing -->
-  <div id="addListingModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-xl my-8 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-extrabold text-slate-900">新增 591 / 樂居 候選物件至家庭資料庫</h3>
-        <button class="modal-close text-slate-400 hover:text-slate-600 cursor-pointer" data-target="addListingModal"><i data-lucide="x" class="w-5 h-5"></i></button>
+  <!-- MODAL: Add New Listing (Admin Only) -->
+  <div id="addListingModal" class="fixed inset-0 z-50 hidden bg-[#051C2C]/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white border-t-4 border-t-[#051C2C] max-w-2xl w-full p-6 shadow-2xl my-8 space-y-4">
+      <div class="flex items-center justify-between border-b border-[#E6ECF2] pb-3">
+        <div>
+          <div class="mck-kicker">ADMIN PIPELINE ENTRY</div>
+          <h3 class="font-serif-mck text-lg font-bold text-[#051C2C]">新增 591 / 樂居 候選標的至家庭資料庫</h3>
+        </div>
+        <button class="modal-close text-slate-400 hover:text-[#051C2C] cursor-pointer" data-target="addListingModal"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <form id="addListingForm" class="space-y-3">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">社區名稱 *</label>
-            <input name="community_name" required placeholder="例如：聯茂知裏" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm" />
+            <label class="block text-xs font-bold text-[#051C2C] mb-1">社區名稱 *</label>
+            <input name="community_name" required placeholder="例如：聯茂知裏" class="w-full px-3 py-2 bg-[#F4F6F9] border border-[#D6DFE8] text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">鄰近捷運站 *</label>
-            <select name="mrt_station" required class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm">
+            <label class="block text-xs font-bold text-[#051C2C] mb-1">鄰近捷運站 *</label>
+            <select name="mrt_station" required class="w-full px-3 py-2 bg-[#F4F6F9] border border-[#D6DFE8] text-sm">
               <option value="R12 後驛">R12 後驛</option>
               <option value="R13 凹子底">R13 凹子底</option>
               <option value="R11 高雄車站">R11 高雄車站</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">總價（萬元）*</label>
-            <input name="total_price_wan" type="number" required max="5000" min="500" placeholder="2280" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm" />
+            <label class="block text-xs font-bold text-[#051C2C] mb-1">總價（萬元）*</label>
+            <input name="total_price_wan" type="number" required max="5000" min="500" placeholder="2280" class="w-full px-3 py-2 bg-[#F4F6F9] border border-[#D6DFE8] text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">步行捷運（分鐘）*</label>
-            <input name="walk_minutes" type="number" required min="1" max="30" value="5" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm" />
+            <label class="block text-xs font-bold text-[#051C2C] mb-1">步行捷運（分鐘）*</label>
+            <input name="walk_minutes" type="number" required min="1" max="30" value="5" class="w-full px-3 py-2 bg-[#F4F6F9] border border-[#D6DFE8] text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">屋齡（年）*</label>
-            <input name="building_age_years" type="number" step="0.5" required min="0" max="30" value="2" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm" />
+            <label class="block text-xs font-bold text-[#051C2C] mb-1">屋齡（年）*</label>
+            <input name="building_age_years" type="number" step="0.5" required min="0" max="30" value="2" class="w-full px-3 py-2 bg-[#F4F6F9] border border-[#D6DFE8] text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">格局 *</label>
-            <input name="layout" required placeholder="3房2廳2衛" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm" />
+            <label class="block text-xs font-bold text-[#051C2C] mb-1">格局 *</label>
+            <input name="layout" required placeholder="3房2廳2衛" class="w-full px-3 py-2 bg-[#F4F6F9] border border-[#D6DFE8] text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">權狀坪數</label>
-            <input name="total_ping" type="number" step="0.1" placeholder="40.5" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm" />
+            <label class="block text-xs font-bold text-[#051C2C] mb-1">權狀坪數</label>
+            <input name="total_ping" type="number" step="0.1" placeholder="40.5" class="w-full px-3 py-2 bg-[#F4F6F9] border border-[#D6DFE8] text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">行政區與地址 *</label>
-            <input name="address" required placeholder="高雄市三民區..." class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm" />
+            <label class="block text-xs font-bold text-[#051C2C] mb-1">行政區與地址 *</label>
+            <input name="address" required placeholder="高雄市三民區..." class="w-full px-3 py-2 bg-[#F4F6F9] border border-[#D6DFE8] text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">樂居網址（選填）</label>
-            <input name="leju_url" type="url" placeholder="https://www.leju.com.tw/..." class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm" />
+            <label class="block text-xs font-bold text-[#051C2C] mb-1">樂居網址（選填）</label>
+            <input name="leju_url" type="url" placeholder="https://www.leju.com.tw/..." class="w-full px-3 py-2 bg-[#F4F6F9] border border-[#D6DFE8] text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">591 網址（選填）</label>
-            <input name="url_591" type="url" placeholder="https://sale.591.com.tw/..." class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm" />
+            <label class="block text-xs font-bold text-[#051C2C] mb-1">591 網址（選填）</label>
+            <input name="url_591" type="url" placeholder="https://sale.591.com.tw/..." class="w-full px-3 py-2 bg-[#F4F6F9] border border-[#D6DFE8] text-sm" />
           </div>
         </div>
         <div class="flex items-center gap-4 pt-1">
-          <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700">
-            <input name="has_flat_parking" type="checkbox" checked class="w-4 h-4 accent-red-600" />
+          <label class="inline-flex items-center gap-2 text-xs font-bold text-[#051C2C]">
+            <input name="has_flat_parking" type="checkbox" checked class="w-4 h-4 accent-[#2251FF]" />
             <span>含汽車平面車位</span>
           </label>
-          <input name="parking_note" placeholder="車位備註（如：B2 坡道平面大車位）" class="flex-1 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs" />
+          <input name="parking_note" placeholder="車位備註（如：B2 坡道平面大車位）" class="flex-1 px-3 py-1.5 bg-[#F4F6F9] border border-[#D6DFE8] text-xs" />
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">亮點特色（以逗號分隔）</label>
-          <input name="highlights" placeholder="高樓層採光好, 雙衛開窗, 步行5分到捷運" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm" />
+          <label class="block text-xs font-bold text-[#051C2C] mb-1">亮點優勢（以逗號分隔）</label>
+          <input name="highlights" placeholder="高樓層採光佳, 雙衛開窗, 步行5分至捷運" class="w-full px-3 py-2 bg-[#F4F6F9] border border-[#D6DFE8] text-sm" />
         </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" class="modal-close px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold cursor-pointer" data-target="addListingModal">取消</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-bold cursor-pointer">儲存至 Supabase</button>
+        <div class="flex justify-end gap-2 pt-3 border-t border-[#E6ECF2]">
+          <button type="button" class="modal-close px-4 py-2 bg-[#F4F6F9] text-slate-700 text-xs font-bold cursor-pointer" data-target="addListingModal">取消</button>
+          <button type="submit" class="px-5 py-2 bg-[#051C2C] hover:bg-[#0E2A3F] text-white text-xs font-bold cursor-pointer">寫入 Supabase 資料庫</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- MODAL: Listing Detail & Family Review -->
-  <div id="detailModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-xl my-8 space-y-5 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-start justify-between gap-3">
+  <div id="detailModal" class="fixed inset-0 z-50 hidden bg-[#051C2C]/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white border-t-4 border-t-[#051C2C] max-w-3xl w-full p-6 shadow-2xl my-8 space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3 border-b border-[#E6ECF2] pb-3">
         <div>
           <div class="flex items-center gap-2 flex-wrap" id="detailBadges"></div>
-          <h3 id="detailTitle" class="text-xl font-extrabold text-slate-900 mt-1">社區名稱</h3>
+          <h3 id="detailTitle" class="font-serif-mck text-2xl font-bold text-[#051C2C] mt-1.5">社區名稱</h3>
           <p id="detailSubtitle" class="text-xs text-slate-500 mt-0.5"></p>
         </div>
-        <button class="modal-close text-slate-400 hover:text-slate-600 cursor-pointer" data-target="detailModal"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button class="modal-close text-slate-400 hover:text-[#051C2C] cursor-pointer" data-target="detailModal"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
 
-      <div id="detailSpecs" class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs"></div>
+      <div id="detailSpecs" class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[#F4F6F9] p-4 border border-[#D6DFE8] text-xs"></div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-4">
-          <h4 class="text-xs font-extrabold text-emerald-800 mb-2">✅ 亮點優勢</h4>
-          <ul id="detailHighlights" class="space-y-1.5 text-xs text-emerald-900 list-disc pl-4"></ul>
+        <div class="bg-white border border-[#D6DFE8] border-l-4 border-l-emerald-700 p-4">
+          <h4 class="text-xs font-bold text-[#051C2C] uppercase tracking-wider mb-2">核心優勢（Strengths）</h4>
+          <ul id="detailHighlights" class="space-y-1.5 text-xs text-slate-700 list-disc pl-4"></ul>
         </div>
-        <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-4">
-          <h4 class="text-xs font-extrabold text-amber-800 mb-2">⚠️ 看屋盡調注意點</h4>
-          <ul id="detailRisks" class="space-y-1.5 text-xs text-amber-900 list-disc pl-4"></ul>
+        <div class="bg-white border border-[#D6DFE8] border-l-4 border-l-amber-600 p-4">
+          <h4 class="text-xs font-bold text-[#051C2C] uppercase tracking-wider mb-2">盡職調查風險點（Due Diligence）</h4>
+          <ul id="detailRisks" class="space-y-1.5 text-xs text-slate-700 list-disc pl-4"></ul>
         </div>
       </div>
 
       <!-- Family Reviews List -->
       <div class="space-y-3">
-        <h4 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
-          <i data-lucide="messages-square" class="w-4 h-4 text-red-600"></i>
-          家人評分與看屋筆記
+        <h4 class="text-sm font-bold text-[#051C2C] flex items-center gap-1.5">
+          <i data-lucide="messages-square" class="w-4 h-4 text-[#2251FF]"></i>
+          家庭成員評分與現地看屋紀錄
         </h4>
         <div id="detailReviewsList" class="space-y-2.5"></div>
       </div>
 
       <!-- Add Family Review Form -->
-      <form id="reviewForm" class="bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-3">
+      <form id="reviewForm" class="bg-[#F4F6F9] border border-[#D6DFE8] p-4 space-y-3">
         <div class="flex items-center justify-between">
-          <h5 class="text-xs font-extrabold text-slate-800">新增我的評分與筆記</h5>
-          <span class="text-[11px] text-slate-400">須登入家人帳號即可同步雲端</span>
+          <h5 class="text-xs font-bold text-[#051C2C]">提交我的五維度評分與筆記</h5>
+          <span class="text-[11px] text-slate-500">已驗證 Google 帳號即時同步</span>
         </div>
         <input type="hidden" id="reviewListingId" />
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <input id="reviewMemberName" required placeholder="您的稱呼（如：爸爸、媽媽、David）" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold" />
-          <select id="reviewVote" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold">
-            <option value="推薦首選">👍 推薦首選</option>
-            <option value="值得看屋" selected>🤔 值得看屋</option>
-            <option value="暫不考慮">👎 暫不考慮</option>
+          <input id="reviewMemberName" required placeholder="成員稱呼（如：David、家人）" class="px-3 py-2 bg-white border border-[#D6DFE8] text-xs font-semibold" />
+          <select id="reviewVote" class="px-3 py-2 bg-white border border-[#D6DFE8] text-xs font-semibold">
+            <option value="推薦首選">推薦首選</option>
+            <option value="值得看屋" selected>值得看屋</option>
+            <option value="暫不考慮">暫不考慮</option>
           </select>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
-          <label class="bg-white p-2 rounded-lg border border-slate-200">
+          <label class="bg-white p-2 border border-[#D6DFE8]">
             <span class="block text-slate-500 mb-1">地段捷運</span>
-            <select id="sLoc" class="w-full font-bold text-red-600"><option value="5">5★</option><option value="4" selected>4★</option><option value="3">3★</option><option value="2">2★</option><option value="1">1★</option></select>
+            <select id="sLoc" class="w-full font-bold text-[#2251FF]"><option value="5">5 分</option><option value="4" selected>4 分</option><option value="3">3 分</option><option value="2">2 分</option><option value="1">1 分</option></select>
           </label>
-          <label class="bg-white p-2 rounded-lg border border-slate-200">
+          <label class="bg-white p-2 border border-[#D6DFE8]">
             <span class="block text-slate-500 mb-1">價格CP值</span>
-            <select id="sPrice" class="w-full font-bold text-red-600"><option value="5">5★</option><option value="4" selected>4★</option><option value="3">3★</option><option value="2">2★</option><option value="1">1★</option></select>
+            <select id="sPrice" class="w-full font-bold text-[#2251FF]"><option value="5">5 分</option><option value="4" selected>4 分</option><option value="3">3 分</option><option value="2">2 分</option><option value="1">1 分</option></select>
           </label>
-          <label class="bg-white p-2 rounded-lg border border-slate-200">
+          <label class="bg-white p-2 border border-[#D6DFE8]">
             <span class="block text-slate-500 mb-1">格局採光</span>
-            <select id="sLayout" class="w-full font-bold text-red-600"><option value="5">5★</option><option value="4" selected>4★</option><option value="3">3★</option><option value="2">2★</option><option value="1">1★</option></select>
+            <select id="sLayout" class="w-full font-bold text-[#2251FF]"><option value="5">5 分</option><option value="4" selected>4 分</option><option value="3">3 分</option><option value="2">2 分</option><option value="1">1 分</option></select>
           </label>
-          <label class="bg-white p-2 rounded-lg border border-slate-200">
+          <label class="bg-white p-2 border border-[#D6DFE8]">
             <span class="block text-slate-500 mb-1">車位品質</span>
-            <select id="sPark" class="w-full font-bold text-red-600"><option value="5">5★</option><option value="4" selected>4★</option><option value="3">3★</option><option value="2">2★</option><option value="1">1★</option></select>
+            <select id="sPark" class="w-full font-bold text-[#2251FF]"><option value="5">5 分</option><option value="4" selected>4 分</option><option value="3">3 分</option><option value="2">2 分</option><option value="1">1 分</option></select>
           </label>
-          <label class="bg-white p-2 rounded-lg border border-slate-200">
+          <label class="bg-white p-2 border border-[#D6DFE8]">
             <span class="block text-slate-500 mb-1">生活機能</span>
-            <select id="sLiving" class="w-full font-bold text-red-600"><option value="5">5★</option><option value="4" selected>4★</option><option value="3">3★</option><option value="2">2★</option><option value="1">1★</option></select>
+            <select id="sLiving" class="w-full font-bold text-[#2251FF]"><option value="5">5 分</option><option value="4" selected>4 分</option><option value="3">3 分</option><option value="2">2 分</option><option value="1">1 分</option></select>
           </label>
         </div>
-        <textarea id="reviewComment" rows="2" placeholder="寫下看屋心得、優缺點或想提醒家人的事項..." class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs"></textarea>
+        <textarea id="reviewComment" rows="2" placeholder="記錄現地看屋觀察、座向採光、車位動線或議價建議..." class="w-full px-3 py-2 bg-white border border-[#D6DFE8] text-xs"></textarea>
         <div class="flex justify-end">
-          <button type="submit" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold cursor-pointer">送出家庭評分</button>
+          <button type="submit" class="px-4 py-2 bg-[#2251FF] hover:bg-[#1639C6] text-white text-xs font-bold cursor-pointer">送出家庭評分</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- Toast -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-xl bg-slate-900 text-white text-xs font-bold shadow-lg"></div>
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 bg-[#051C2C] text-white text-xs font-semibold shadow-xl border-l-4 border-[#2251FF]"></div>
 
   <script src="app.js"></script>
 </body>

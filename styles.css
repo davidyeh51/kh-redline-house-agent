@@ -1,35 +1,85 @@
-/* Custom styles for Kaohsiung Red Line House-Hunting AI Agent */
-.station-pill {
-  background-color: #f1f5f9;
-  color: #475569;
-  border: 1px solid #e2e8f0;
-}
-.station-pill:hover {
-  background-color: #fef2f2;
-  color: #dc2626;
-  border-color: #fecaca;
-}
-.station-pill.active {
-  background-color: #dc2626;
-  color: #ffffff;
-  border-color: #dc2626;
-  box-shadow: 0 2px 6px rgba(220, 38, 38, 0.25);
+/* =========================================================================
+   McKinsey & Company Executive Design System
+   Palette: Deep Navy #051C2C | Cobalt Blue #2251FF | Slate Canvas #F4F6F9
+   Typography: Noto Serif TC (Editorial Titles) + Noto Sans TC (Data & Body)
+   ========================================================================= */
+
+:root {
+  --mck-navy: #051C2C;
+  --mck-navy-soft: #0E2A3F;
+  --mck-blue: #2251FF;
+  --mck-blue-dark: #1639C6;
+  --mck-cyan: #00A9F4;
+  --mck-canvas: #F4F6F9;
+  --mck-border: #D6DFE8;
+  --mck-ink: #111827;
+  --mck-muted: #52606D;
 }
 
+body {
+  background-color: var(--mck-canvas);
+  color: var(--mck-ink);
+  font-family: "Noto Sans TC", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-feature-settings: "tnum" on, "lnum" on;
+}
+
+.font-serif-mck {
+  font-family: "Noto Serif TC", Georgia, "Times New Roman", serif;
+  letter-spacing: -0.01em;
+}
+
+.mck-kicker {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mck-blue);
+}
+
+.mck-card {
+  background-color: #FFFFFF;
+  border: 1px solid var(--mck-border);
+  border-radius: 4px;
+}
+
+.mck-card-accent {
+  border-top: 3px solid var(--mck-navy);
+}
+
+/* Station Filter Pills */
+.station-pill {
+  background-color: #FFFFFF;
+  color: #334E68;
+  border: 1px solid var(--mck-border);
+  border-radius: 2px;
+}
+.station-pill:hover {
+  border-color: var(--mck-blue);
+  color: var(--mck-blue);
+  background-color: #F0F4FF;
+}
+.station-pill.active {
+  background-color: var(--mck-navy);
+  color: #FFFFFF;
+  border-color: var(--mck-navy);
+}
+
+/* Primary Navigation Tabs (McKinsey Underline Style) */
 .main-tab {
-  background-color: #ffffff;
-  color: #475569;
-  border: 1px solid #e2e8f0;
+  background-color: transparent;
+  color: #486581;
+  border: none;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
 }
 .main-tab:hover {
-  background-color: #f8fafc;
-  color: #0f172a;
+  color: var(--mck-navy);
+  border-bottom-color: #BCCCDC;
 }
 .main-tab.active {
-  background-color: #0f172a;
-  color: #ffffff;
-  border-color: #0f172a;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
+  color: var(--mck-navy);
+  border-bottom-color: var(--mck-blue);
+  background-color: transparent;
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -40,21 +90,82 @@
   scrollbar-width: none;
 }
 
+/* AI Agent Chat Bubbles */
 .chat-bubble-ai {
-  background-color: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 1rem 1rem 1rem 0.25rem;
+  background-color: #FFFFFF;
+  border: 1px solid var(--mck-border);
+  border-left: 3px solid var(--mck-navy);
+  border-radius: 2px;
 }
 .chat-bubble-user {
-  background-color: #dc2626;
-  color: #ffffff;
-  border-radius: 1rem 1rem 0.25rem 1rem;
+  background-color: var(--mck-navy);
+  color: #FFFFFF;
+  border-radius: 2px;
 }
 
+/* Listing Card Hover */
 .listing-card {
-  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+  border-radius: 4px;
 }
 .listing-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 24px -6px rgba(15, 23, 42, 0.1);
+  border-color: var(--mck-blue);
+  box-shadow: 0 8px 20px -8px rgba(5, 28, 44, 0.14);
+  transform: translateY(-1px);
+}
+
+/* Leaflet Custom Markers (Zero clipping & crisp readability) */
+.leaflet-container {
+  font-family: "Noto Sans TC", sans-serif !important;
+  background: #E8EEF3;
+}
+.mck-mrt-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #051C2C;
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 11px;
+  padding: 4px 9px;
+  border-radius: 2px;
+  border: 1.5px solid #FFFFFF;
+  box-shadow: 0 2px 8px rgba(5, 28, 44, 0.35);
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+.mck-mrt-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #E11D48;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.mck-house-pin {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 2px;
+  border: 1.5px solid #FFFFFF;
+  box-shadow: 0 2px 6px rgba(5, 28, 44, 0.32);
+  white-space: nowrap;
+  transform: translate(-50%, -100%);
+}
+.mck-house-pin::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  transform: translateX(-50%);
+  border-width: 6px 5px 0 5px;
+  border-style: solid;
+  border-color: inherit;
+  border-left-color: transparent !important;
+  border-right-color: transparent !important;
+  border-bottom-color: transparent !important;
 }
