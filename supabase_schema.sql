@@ -1,7 +1,8 @@
 -- =========================================================================
--- 高雄紅線找房 AI Agent (R11-R13) — Supabase 資料表與 RLS 安全策略
+-- 高雄紅線找房 AI Agent (R11-R13) — Supabase Google OAuth + RBAC + RLS
 -- =========================================================================
 
+-- 1. 物件資料表
 CREATE TABLE IF NOT EXISTS public.kh_house_listings (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   community_name TEXT NOT NULL,
@@ -33,6 +34,7 @@ CREATE TABLE IF NOT EXISTS public.kh_house_listings (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- 2. 家人評分與看屋筆記
 CREATE TABLE IF NOT EXISTS public.kh_house_reviews (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   listing_id UUID NOT NULL REFERENCES public.kh_house_listings(id) ON DELETE CASCADE,
@@ -48,6 +50,7 @@ CREATE TABLE IF NOT EXISTS public.kh_house_reviews (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- 3. AI 顧問對話紀錄
 CREATE TABLE IF NOT EXISTS public.kh_house_ai_logs (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID REFERENCES auth.users(id) ON DELETE SET NULL,
@@ -57,18 +60,76 @@ CREATE TABLE IF NOT EXISTS public.kh_house_ai_logs (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- 4. 帳號與角色管理表 (Google OAuth RBAC)
+CREATE TABLE IF NOT EXISTS public.kh_house_users (
+  email TEXT PRIMARY KEY,
+  user_id UUID REFERENCES auth.users(id) ON DELETE SET NULL,
+  display_name TEXT,
+  avatar_url TEXT,
+  role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('admin', 'user')),
+  is_active BOOLEAN NOT NULL DEFAULT true,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  last_login_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- 預先指定管理者帳號
+INSERT INTO public.kh_house_users (email, display_name, role, is_active)
+VALUES ('davidyeh51@gmail.com', 'David (管理者)', 'admin', true)
+ON CONFLICT (email) DO UPDATE SET role = 'admin', is_active = true;
+
 ALTER TABLE public.kh_house_listings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.kh_house_reviews ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.kh_house_ai_logs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.kh_house_users ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "kh_house_listings_select_all" ON public.kh_house_listings FOR SELECT TO anon, authenticated USING (true);
-CREATE POLICY "kh_house_listings_insert_auth" ON public.kh_house_listings FOR INSERT TO authenticated WITH CHECK (true);
-CREATE POLICY "kh_house_listings_update_auth" ON public.kh_house_listings FOR UPDATE TO authenticated USING (true) WITH CHECK (true);
-CREATE POLICY "kh_house_listings_delete_auth" ON public.kh_house_listings FOR DELETE TO authenticated USING (true);
+-- 輔助函式
+CREATE OR REPLACE FUNCTION public.kh_house_is_admin()
+RETURNS BOOLEAN LANGUAGE sql SECURITY DEFINER STABLE SET search_path = public AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.kh_house_users
+    WHERE lower(email) = lower(COALESCE(auth.jwt() ->> 'email', ''))
+      AND role = 'admin' AND is_active = true
+  );
+$$;
 
-CREATE POLICY "kh_house_reviews_select_all" ON public.kh_house_reviews FOR SELECT TO anon, authenticated USING (true);
-CREATE POLICY "kh_house_reviews_insert_auth" ON public.kh_house_reviews FOR INSERT TO authenticated WITH CHECK (true);
-CREATE POLICY "kh_house_reviews_delete_own" ON public.kh_house_reviews FOR DELETE TO authenticated USING (auth.uid() = user_id);
+CREATE OR REPLACE FUNCTION public.kh_house_is_active_user()
+RETURNS BOOLEAN LANGUAGE sql SECURITY DEFINER STABLE SET search_path = public AS $$
+  SELECT auth.uid() IS NOT NULL AND NOT EXISTS (
+    SELECT 1 FROM public.kh_house_users
+    WHERE lower(email) = lower(COALESCE(auth.jwt() ->> 'email', ''))
+      AND is_active = false
+  );
+$$;
 
-CREATE POLICY "kh_house_ai_logs_select_all" ON public.kh_house_ai_logs FOR SELECT TO anon, authenticated USING (true);
-CREATE POLICY "kh_house_ai_logs_insert_auth" ON public.kh_house_ai_logs FOR INSERT TO authenticated WITH CHECK (true);
+-- RLS Policies（全面禁止未登入 anon 存取）
+CREATE POLICY "kh_house_users_select_self_or_admin" ON public.kh_house_users FOR SELECT TO authenticated
+  USING (lower(email) = lower(COALESCE(auth.jwt() ->> 'email', '')) OR public.kh_house_is_admin());
+CREATE POLICY "kh_house_users_update_admin" ON public.kh_house_users FOR UPDATE TO authenticated
+  USING (public.kh_house_is_admin()) WITH CHECK (public.kh_house_is_admin());
+CREATE POLICY "kh_house_users_insert_admin" ON public.kh_house_users FOR INSERT TO authenticated
+  WITH CHECK (public.kh_house_is_admin());
+CREATE POLICY "kh_house_users_delete_admin" ON public.kh_house_users FOR DELETE TO authenticated
+  USING (public.kh_house_is_admin());
+
+CREATE POLICY "kh_house_listings_select_members" ON public.kh_house_listings FOR SELECT TO authenticated
+  USING (public.kh_house_is_active_user());
+CREATE POLICY "kh_house_listings_insert_admin" ON public.kh_house_listings FOR INSERT TO authenticated
+  WITH CHECK (public.kh_house_is_admin());
+CREATE POLICY "kh_house_listings_update_admin" ON public.kh_house_listings FOR UPDATE TO authenticated
+  USING (public.kh_house_is_admin()) WITH CHECK (public.kh_house_is_admin());
+CREATE POLICY "kh_house_listings_delete_admin" ON public.kh_house_listings FOR DELETE TO authenticated
+  USING (public.kh_house_is_admin());
+
+CREATE POLICY "kh_house_reviews_select_members" ON public.kh_house_reviews FOR SELECT TO authenticated
+  USING (public.kh_house_is_active_user());
+CREATE POLICY "kh_house_reviews_insert_members" ON public.kh_house_reviews FOR INSERT TO authenticated
+  WITH CHECK (public.kh_house_is_active_user() AND auth.uid() = user_id);
+CREATE POLICY "kh_house_reviews_delete_own_or_admin" ON public.kh_house_reviews FOR DELETE TO authenticated
+  USING (auth.uid() = user_id OR public.kh_house_is_admin());
+
+CREATE POLICY "kh_house_ai_logs_select_members" ON public.kh_house_ai_logs FOR SELECT TO authenticated
+  USING (public.kh_house_is_active_user());
+CREATE POLICY "kh_house_ai_logs_insert_members" ON public.kh_house_ai_logs FOR INSERT TO authenticated
+  WITH CHECK (public.kh_house_is_active_user() AND auth.uid() = user_id);
+CREATE POLICY "kh_house_ai_logs_delete_admin" ON public.kh_house_ai_logs FOR DELETE TO authenticated
+  USING (public.kh_house_is_admin());

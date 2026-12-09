@@ -18,6 +18,9 @@ const MRT_STATIONS = [
 // App State
 const state = {
   user: null,
+  profile: null, // { email, display_name, avatar_url, role: 'admin'|'user', is_active: boolean }
+  role: 'user',
+  adminUsers: [],
   listings: [],
   reviews: [],
   selectedStation: 'ALL',
@@ -36,6 +39,10 @@ const state = {
   radarChart: null,
   geminiKey: localStorage.getItem('KH_HOUSE_GEMINI_KEY') || ''
 };
+
+function isAdmin() {
+  return state.role === 'admin';
+}
 
 // Utilities
 function escapeHtml(str) {
@@ -170,26 +177,147 @@ async function fetchAllData() {
   }
 }
 
-async function initAuth() {
-  const { data: { session } } = await sb.auth.getSession();
-  updateAuthUI(session?.user || null);
+async function signInWithGoogle() {
+  const errBox = document.getElementById('authGateError');
+  errBox.classList.add('hidden');
+  const redirectTo = window.location.origin + window.location.pathname;
+  const { error } = await sb.auth.signInWithOAuth({
+    provider: 'google',
+    options: {
+      redirectTo,
+      queryParams: { access_type: 'offline', prompt: 'select_account' }
+    }
+  });
+  if (error) {
+    errBox.innerHTML = `<strong>Google 登入啟動失敗：</strong>${escapeHtml(error.message)}<br/><span class="text-slate-600">請確認 Supabase Dashboard → Authentication → Providers → Google 已啟用並設定 Redirect URL：<code>${escapeHtml(redirectTo)}</code></span>`;
+    errBox.classList.remove('hidden');
+  }
+}
 
-  sb.auth.onAuthStateChange((_event, session) => {
-    updateAuthUI(session?.user || null);
+async function initAuth() {
+  // Check URL hash / query for OAuth errors
+  const params = new URLSearchParams(window.location.search || window.location.hash.replace(/^#/, '?'));
+  const oauthErr = params.get('error_description') || params.get('error');
+  if (oauthErr) {
+    const errBox = document.getElementById('authGateError');
+    errBox.innerHTML = `<strong>Google 登入驗證錯誤：</strong>${escapeHtml(oauthErr)}`;
+    errBox.classList.remove('hidden');
+  }
+
+  const { data: { session } } = await sb.auth.getSession();
+  await handleSessionChange(session);
+
+  sb.auth.onAuthStateChange(async (_event, session) => {
+    await handleSessionChange(session);
   });
 }
 
-function updateAuthUI(user) {
+async function handleSessionChange(session) {
+  const user = session?.user || null;
   state.user = user;
+
+  const authGate = document.getElementById('authGate');
+  const appMain = document.getElementById('appMain');
+  const errBox = document.getElementById('authGateError');
+
+  if (!user) {
+    state.profile = null;
+    state.role = 'user';
+    state.listings = [];
+    state.reviews = [];
+    updateAuthUI(null, null);
+    authGate.classList.remove('hidden');
+    appMain.classList.add('hidden');
+    const badge = document.getElementById('dbStatusBadge');
+    badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span><span>待 Google 登入</span>`;
+    lucide.createIcons();
+    return;
+  }
+
+  // Sync user profile & role from Supabase RPC
+  const { data, error } = await sb.rpc('kh_house_sync_profile');
+  if (error) {
+    console.error('Sync profile error:', error);
+    errBox.innerHTML = `<strong>帳號角色同步失敗：</strong>${escapeHtml(error.message)}`;
+    errBox.classList.remove('hidden');
+    authGate.classList.remove('hidden');
+    appMain.classList.add('hidden');
+    return;
+  }
+
+  const profile = Array.isArray(data) ? data[0] : data;
+  if (!profile || profile.is_active === false) {
+    await sb.auth.signOut();
+    errBox.innerHTML = `<strong>存取已被拒：</strong>您的 Google 帳號（${escapeHtml(user.email)}）已被管理者停用，請聯繫管理者開通權限。`;
+    errBox.classList.remove('hidden');
+    authGate.classList.remove('hidden');
+    appMain.classList.add('hidden');
+    return;
+  }
+
+  state.profile = profile;
+  state.role = profile.role || 'user';
+  updateAuthUI(user, profile);
+
+  // Pre-fill member name in review form
+  const memberInput = document.getElementById('reviewMemberName');
+  if (memberInput && !memberInput.value) {
+    memberInput.value = profile.display_name || user.email.split('@')[0];
+  }
+
+  authGate.classList.add('hidden');
+  appMain.classList.remove('hidden');
+  await fetchAllData();
+  if (isAdmin()) {
+    await fetchAdminUsers();
+  }
+}
+
+function updateAuthUI(user, profile) {
   const label = document.getElementById('authBtnLabel');
   const btn = document.getElementById('btnAuthAction');
-  if (user) {
-    const shortName = user.email ? user.email.split('@')[0] : '家人已登入';
-    label.textContent = `${shortName} (登出)`;
-    btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition cursor-pointer';
+  const avatar = document.getElementById('userAvatar');
+  const iconDef = document.getElementById('userIconDefault');
+  const roleBadge = document.getElementById('roleBadge');
+  const addBtn = document.getElementById('btnOpenAddModal');
+  const adminTabBtn = document.getElementById('tabBtnAdmin');
+
+  if (user && profile) {
+    const shortName = profile.display_name || (user.email ? user.email.split('@')[0] : '已登入');
+    label.textContent = `${shortName}・登出`;
+    btn.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 transition cursor-pointer';
+
+    if (profile.avatar_url) {
+      avatar.src = profile.avatar_url;
+      avatar.classList.remove('hidden');
+      iconDef.classList.add('hidden');
+    } else {
+      avatar.classList.add('hidden');
+      iconDef.classList.remove('hidden');
+    }
+
+    roleBadge.classList.remove('hidden');
+    roleBadge.classList.add('inline-flex');
+    if (profile.role === 'admin') {
+      roleBadge.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800 border border-amber-300';
+      roleBadge.textContent = '👑 管理者';
+      addBtn.classList.remove('hidden');
+      adminTabBtn.classList.remove('hidden');
+    } else {
+      roleBadge.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold bg-blue-50 text-blue-700 border border-blue-200';
+      roleBadge.textContent = '👤 使用者';
+      addBtn.classList.add('hidden');
+      adminTabBtn.classList.add('hidden');
+    }
   } else {
-    label.textContent = '家人登入';
-    btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition cursor-pointer';
+    label.textContent = 'Google 登入';
+    btn.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-red-600 hover:bg-red-700 text-white shadow-sm transition cursor-pointer';
+    avatar.classList.add('hidden');
+    iconDef.classList.remove('hidden');
+    roleBadge.classList.add('hidden');
+    roleBadge.classList.remove('inline-flex');
+    addBtn.classList.add('hidden');
+    adminTabBtn.classList.add('hidden');
   }
 }
 
@@ -311,9 +439,18 @@ function renderListingsGrid(filtered) {
               <span class="font-extrabold text-amber-500">★ ${scores.overall}</span>
               <span class="text-slate-400">(${scores.count} 則家人筆記)</span>
             </div>
-            <select onchange="handleStatusChange('${item.id}', this.value)" class="text-[11px] font-bold px-2 py-1 rounded-lg border ${getStatusBadgeClass(item.status)} cursor-pointer focus:outline-none">
-              ${['待看屋', '已預約', '已看屋', '列為首選', '淘汰'].map(st => `<option value="${st}" ${item.status === st ? 'selected' : ''}>${st}</option>`).join('')}
-            </select>
+            <div class="flex items-center gap-1.5">
+              ${isAdmin() ? `
+                <select onchange="handleStatusChange('${item.id}', this.value)" class="text-[11px] font-bold px-2 py-1 rounded-lg border ${getStatusBadgeClass(item.status)} cursor-pointer focus:outline-none">
+                  ${['待看屋', '已預約', '已看屋', '列為首選', '淘汰'].map(st => `<option value="${st}" ${item.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                </select>
+                <button onclick="handleDeleteListing('${item.id}', '${escapeHtml(item.community_name)}')" title="管理者刪除物件" class="p-1 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition cursor-pointer">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              ` : `
+                <span class="text-[11px] font-bold px-2 py-1 rounded-lg border ${getStatusBadgeClass(item.status)}">${escapeHtml(item.status)}</span>
+              `}
+            </div>
           </div>
 
           <div class="grid grid-cols-4 gap-1.5">
@@ -329,8 +466,8 @@ function renderListingsGrid(filtered) {
 }
 
 async function handleStatusChange(id, newStatus) {
-  if (!state.user) {
-    showToast('請先點擊右上角「家人登入」，即可同步更新狀態至 Supabase！', true);
+  if (!isAdmin()) {
+    showToast('僅管理者可變更物件決策狀態', true);
     renderAll();
     return;
   }
@@ -343,6 +480,117 @@ async function handleStatusChange(id, newStatus) {
   if (target) target.status = newStatus;
   showToast(`已更新決策狀態為「${newStatus}」並同步雲端`);
   renderAll();
+}
+
+async function handleDeleteListing(id, name) {
+  if (!isAdmin()) {
+    showToast('僅管理者可刪除物件', true);
+    return;
+  }
+  if (!confirm(`確定要從家庭資料庫刪除「${name}」嗎？此操作無法復原。`)) return;
+  const { error } = await sb.from('kh_house_listings').delete().eq('id', id);
+  if (error) {
+    showToast('刪除失敗：' + error.message, true);
+    return;
+  }
+  showToast(`已刪除「${name}」`);
+  await fetchAllData();
+}
+
+async function handleDeleteReview(reviewId, listingId) {
+  if (!confirm('確定要刪除此則評分筆記嗎？')) return;
+  const { error } = await sb.from('kh_house_reviews').delete().eq('id', reviewId);
+  if (error) {
+    showToast('刪除失敗：' + error.message, true);
+    return;
+  }
+  showToast('已刪除該則評分筆記');
+  await fetchAllData();
+  renderDetailReviews(listingId);
+}
+
+// =========================================================================
+// Admin User Management Panel
+// =========================================================================
+
+async function fetchAdminUsers() {
+  if (!isAdmin()) return;
+  const { data, error } = await sb.from('kh_house_users').select('*').order('created_at', { ascending: true });
+  if (error) {
+    showToast('載入成員名單失敗：' + error.message, true);
+    return;
+  }
+  state.adminUsers = data || [];
+  renderAdminUsers();
+}
+
+function renderAdminUsers() {
+  const tbody = document.getElementById('adminUsersTableBody');
+  if (!tbody) return;
+  if (state.adminUsers.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">尚無成員紀錄</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = state.adminUsers.map(u => {
+    const isSelf = state.profile && u.email.toLowerCase() === state.profile.email.toLowerCase();
+    const lastLogin = u.last_login_at ? new Date(u.last_login_at).toLocaleString('zh-TW', { hour12: false }) : '尚未登入';
+    return `
+      <tr class="hover:bg-slate-50">
+        <td class="py-3 px-3">
+          <div class="flex items-center gap-2.5">
+            ${u.avatar_url ? `<img src="${escapeHtml(u.avatar_url)}" class="w-7 h-7 rounded-full object-cover" />` : `<div class="w-7 h-7 rounded-full bg-slate-200 text-slate-600 font-bold flex items-center justify-center">${escapeHtml((u.display_name || u.email)[0].toUpperCase())}</div>`}
+            <div>
+              <div class="font-bold text-slate-900">${escapeHtml(u.display_name || u.email.split('@')[0])} ${isSelf ? '<span class="text-[10px] text-red-600">(目前帳號)</span>' : ''}</div>
+              <div class="text-[11px] text-slate-400">${escapeHtml(u.email)}</div>
+            </div>
+          </div>
+        </td>
+        <td class="py-3 px-3">
+          <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${u.role === 'admin' ? 'bg-amber-100 text-amber-800' : 'bg-blue-50 text-blue-700'}">
+            ${u.role === 'admin' ? '👑 管理者' : '👤 使用者'}
+          </span>
+        </td>
+        <td class="py-3 px-3">
+          <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${u.is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-red-100 text-red-700'}">
+            ${u.is_active ? '啟用中' : '已停用'}
+          </span>
+        </td>
+        <td class="py-3 px-3 text-slate-500">${escapeHtml(lastLogin)}</td>
+        <td class="py-3 px-3 text-right space-x-1.5">
+          ${isSelf ? '<span class="text-[11px] text-slate-400">主管理者不可停用自己</span>' : `
+            <button onclick="adminToggleRole('${escapeHtml(u.email)}', '${u.role === 'admin' ? 'user' : 'admin'}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer">
+              設為${u.role === 'admin' ? '使用者' : '管理者'}
+            </button>
+            <button onclick="adminToggleActive('${escapeHtml(u.email)}', ${!u.is_active})" class="px-2.5 py-1 rounded-lg font-bold cursor-pointer ${u.is_active ? 'bg-red-50 hover:bg-red-100 text-red-700' : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700'}">
+              ${u.is_active ? '停用帳號' : '重新啟用'}
+            </button>
+          `}
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+async function adminToggleRole(email, newRole) {
+  if (!isAdmin()) return;
+  const { error } = await sb.from('kh_house_users').update({ role: newRole }).eq('email', email);
+  if (error) {
+    showToast('更新角色失敗：' + error.message, true);
+    return;
+  }
+  showToast(`已將 ${email} 設為 ${newRole === 'admin' ? '管理者' : '一般使用者'}`);
+  await fetchAdminUsers();
+}
+
+async function adminToggleActive(email, newActive) {
+  if (!isAdmin()) return;
+  const { error } = await sb.from('kh_house_users').update({ is_active: newActive }).eq('email', email);
+  if (error) {
+    showToast('更新狀態失敗：' + error.message, true);
+    return;
+  }
+  showToast(newActive ? `已重新啟用 ${email}` : `已停用 ${email} 的存取權限`);
+  await fetchAdminUsers();
 }
 
 // =========================================================================
@@ -390,6 +638,7 @@ function renderDetailReviews(listingId) {
   container.innerHTML = revs.map(r => {
     const avg = ((r.score_location + r.score_price + r.score_layout + r.score_parking + r.score_living) / 5).toFixed(1);
     const voteCls = r.vote === '推薦首選' ? 'bg-amber-100 text-amber-800' : r.vote === '暫不考慮' ? 'bg-slate-200 text-slate-600' : 'bg-blue-100 text-blue-800';
+    const canDelete = isAdmin() || (state.user && r.user_id === state.user.id);
     return `
       <div class="bg-white border border-slate-200 rounded-xl p-3.5 space-y-1.5">
         <div class="flex items-center justify-between gap-2">
@@ -397,7 +646,10 @@ function renderDetailReviews(listingId) {
             <span class="text-xs font-extrabold text-slate-900">${escapeHtml(r.member_name)}</span>
             <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${voteCls}">${escapeHtml(r.vote)}</span>
           </div>
-          <span class="text-xs font-extrabold text-amber-500">★ ${avg}</span>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-extrabold text-amber-500">★ ${avg}</span>
+            ${canDelete ? `<button onclick="handleDeleteReview('${r.id}', '${listingId}')" class="text-[11px] text-slate-400 hover:text-red-600 cursor-pointer">刪除</button>` : ''}
+          </div>
         </div>
         <div class="text-[11px] text-slate-400">
           地段 ${r.score_location}★ ・ 價格 ${r.score_price}★ ・ 格局 ${r.score_layout}★ ・ 車位 ${r.score_parking}★ ・ 機能 ${r.score_living}★
@@ -787,6 +1039,7 @@ function bindEvents() {
       document.getElementById(`tab-${target}`).classList.remove('hidden');
       if (target === 'map') renderMap(getFilteredListings());
       if (target === 'compare') renderCompareSection();
+      if (target === 'admin' && isAdmin()) fetchAdminUsers();
       lucide.createIcons();
     });
   });
@@ -860,69 +1113,54 @@ function bindEvents() {
     });
   });
 
-  // Auth button
+  // Auth buttons (Google OAuth)
+  document.getElementById('btnGoogleLoginGate').addEventListener('click', signInWithGoogle);
   document.getElementById('btnAuthAction').addEventListener('click', async () => {
     if (state.user) {
       await sb.auth.signOut();
-      showToast('已登出家人帳號');
+      showToast('已安全登出 Google 帳號');
     } else {
-      document.getElementById('authModal').classList.remove('hidden');
+      await signInWithGoogle();
     }
   });
 
-  // Sign In
-  document.getElementById('btnSignIn').addEventListener('click', async () => {
-    const email = document.getElementById('authEmail').value.trim();
-    const password = document.getElementById('authPassword').value;
-    const msg = document.getElementById('authMsg');
-    msg.classList.remove('hidden');
-    const { error } = await sb.auth.signInWithPassword({ email, password });
+  // Admin panel controls
+  document.getElementById('btnRefreshUsers').addEventListener('click', fetchAdminUsers);
+  document.getElementById('addUserForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!isAdmin()) return;
+    const email = document.getElementById('newUserEmail').value.trim().toLowerCase();
+    const displayName = document.getElementById('newUserName').value.trim() || email.split('@')[0];
+    const role = document.getElementById('newUserRole').value;
+    const { error } = await sb.from('kh_house_users').upsert([{
+      email,
+      display_name: displayName,
+      role,
+      is_active: true
+    }], { onConflict: 'email' });
     if (error) {
-      msg.className = 'text-xs font-semibold p-2.5 rounded-xl bg-red-50 text-red-700';
-      msg.textContent = '登入失敗：' + error.message;
-    } else {
-      msg.className = 'text-xs font-semibold p-2.5 rounded-xl bg-emerald-50 text-emerald-700';
-      msg.textContent = '登入成功！';
-      setTimeout(() => document.getElementById('authModal').classList.add('hidden'), 600);
-      showToast('歡迎回來！已開啟雲端寫入權限');
+      showToast('新增/更新成員失敗：' + error.message, true);
+      return;
     }
+    e.target.reset();
+    showToast(`已授權 ${email}（${role === 'admin' ? '管理者' : '一般使用者'}）`);
+    await fetchAdminUsers();
   });
 
-  // Sign Up
-  document.getElementById('btnSignUp').addEventListener('click', async () => {
-    const email = document.getElementById('authEmail').value.trim();
-    const password = document.getElementById('authPassword').value;
-    const msg = document.getElementById('authMsg');
-    msg.classList.remove('hidden');
-    const { data, error } = await sb.auth.signUp({ email, password });
-    if (error) {
-      msg.className = 'text-xs font-semibold p-2.5 rounded-xl bg-red-50 text-red-700';
-      msg.textContent = '註冊失敗：' + error.message;
-    } else if (data?.session) {
-      msg.className = 'text-xs font-semibold p-2.5 rounded-xl bg-emerald-50 text-emerald-700';
-      msg.textContent = '註冊並登入成功！';
-      setTimeout(() => document.getElementById('authModal').classList.add('hidden'), 600);
-    } else {
-      msg.className = 'text-xs font-semibold p-2.5 rounded-xl bg-blue-50 text-blue-700';
-      msg.textContent = '註冊成功！請至信箱點擊驗證連結後即可登入。';
-    }
-  });
-
-  // Open Add Listing Modal
+  // Open Add Listing Modal (Admin Only)
   document.getElementById('btnOpenAddModal').addEventListener('click', () => {
-    if (!state.user) {
-      showToast('請先登入家人帳號，即可新增物件至 Supabase 雲端！', true);
-      document.getElementById('authModal').classList.remove('hidden');
+    if (!isAdmin()) {
+      showToast('僅管理者可新增物件', true);
       return;
     }
     document.getElementById('addListingModal').classList.remove('hidden');
   });
 
-  // Submit Add Listing
+  // Submit Add Listing (Admin Only)
   document.getElementById('addListingForm').addEventListener('submit', async e => {
     e.preventDefault();
-    if (!state.user) {
-      showToast('請先登入家人帳號', true);
+    if (!isAdmin()) {
+      showToast('僅管理者可新增物件', true);
       return;
     }
     const fd = new FormData(e.target);
@@ -974,8 +1212,7 @@ function bindEvents() {
   document.getElementById('reviewForm').addEventListener('submit', async e => {
     e.preventDefault();
     if (!state.user) {
-      showToast('請先登入家人帳號，即可同步保存家庭評分！', true);
-      document.getElementById('authModal').classList.remove('hidden');
+      showToast('請先使用 Google 帳號登入', true);
       return;
     }
     const listingId = document.getElementById('reviewListingId').value;
@@ -1075,5 +1312,4 @@ document.addEventListener('DOMContentLoaded', async () => {
   `);
 
   await initAuth();
-  await fetchAllData();
 });

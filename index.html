@@ -66,22 +66,67 @@
           <span>Supabase 連線中</span>
         </div>
 
-        <!-- Add listing button -->
-        <button id="btnOpenAddModal" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-red-600 hover:bg-red-700 text-white shadow-sm transition cursor-pointer">
+        <!-- Add listing button (Admin Only) -->
+        <button id="btnOpenAddModal" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-red-600 hover:bg-red-700 text-white shadow-sm transition cursor-pointer">
           <i data-lucide="plus-circle" class="w-4 h-4"></i>
           <span>新增物件</span>
         </button>
 
+        <!-- Role Badge -->
+        <span id="roleBadge" class="hidden items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold border"></span>
+
         <!-- Auth button -->
-        <button id="btnAuthAction" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition cursor-pointer">
-          <i data-lucide="user-circle" class="w-4 h-4"></i>
-          <span id="authBtnLabel">家人登入</span>
+        <button id="btnAuthAction" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition cursor-pointer">
+          <img id="userAvatar" class="hidden w-5 h-5 rounded-full object-cover" alt="" />
+          <i id="userIconDefault" data-lucide="shield-check" class="w-4 h-4 text-red-600"></i>
+          <span id="authBtnLabel">Google 登入</span>
         </button>
       </div>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+  <!-- GOOGLE OAUTH SECURITY LOGIN GATE -->
+  <section id="authGate" class="min-h-[calc(100vh-8rem)] flex items-center justify-center px-4 py-12">
+    <div class="max-w-md w-full bg-white rounded-3xl border border-slate-200 shadow-xl p-7 sm:p-8 space-y-6 text-center">
+      <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-red-600 to-rose-700 text-white flex items-center justify-center mx-auto shadow-lg">
+        <i data-lucide="shield-lock" class="w-8 h-8"></i>
+      </div>
+      <div class="space-y-2">
+        <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-red-50 text-red-700 border border-red-200">
+          高雄紅線 R11–R13 家庭私密決策空間
+        </span>
+        <h2 class="text-2xl font-extrabold text-slate-900">請使用 Google 帳號登入</h2>
+        <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
+          為確保家庭購屋資料與看屋筆記安全，本系統全面停用匿名存取，僅開放 <strong>Google OAuth 驗證登入</strong>並區分「管理者」與「一般使用者」權限。
+        </p>
+      </div>
+
+      <div id="authGateError" class="hidden text-left text-xs bg-red-50 border border-red-200 text-red-700 rounded-xl p-3.5 leading-relaxed"></div>
+
+      <button id="btnGoogleLoginGate" class="w-full py-3.5 px-5 rounded-2xl bg-white hover:bg-slate-50 text-slate-800 border-2 border-slate-200 hover:border-slate-300 shadow-sm font-bold text-sm flex items-center justify-center gap-3 transition cursor-pointer">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+          <path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"/>
+          <path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 0 0 0 10.76l3.98-3.09z"/>
+          <path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+        </svg>
+        <span>使用 Google 帳號安全登入</span>
+      </button>
+
+      <div class="pt-2 border-t border-slate-100 grid grid-cols-2 gap-2 text-left text-[11px] text-slate-500">
+        <div class="bg-slate-50 rounded-xl p-2.5">
+          <strong class="text-slate-700 block mb-0.5">👑 管理者權限</strong>
+          物件增刪改、狀態決策、成員帳號啟停與角色管理
+        </div>
+        <div class="bg-slate-50 rounded-xl p-2.5">
+          <strong class="text-slate-700 block mb-0.5">👤 一般使用者</strong>
+          瀏覽物件與地圖、AI 顧問、5維評分投票與看屋筆記
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main id="appMain" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
     <!-- MRT Route Visual Banner & Hard-Criteria Guardrail -->
     <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
@@ -224,6 +269,10 @@
       <button data-tab="portals" class="main-tab shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer">
         <i data-lucide="external-link" class="w-4 h-4"></i>
         <span>樂居 & 591 直達搜尋</span>
+      </button>
+      <button id="tabBtnAdmin" data-tab="admin" class="hidden main-tab shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer">
+        <i data-lucide="shield" class="w-4 h-4"></i>
+        <span>管理者後台</span>
       </button>
     </nav>
 
@@ -495,37 +544,70 @@
         </div>
       </div>
     </section>
+    <!-- TAB 6: Admin Panel (Admin Only) -->
+    <section id="tab-admin" class="tab-panel hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <i data-lucide="shield-check" class="w-5 h-5 text-red-600"></i>
+              帳號與角色權限管理（僅管理者可見）
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">所有透過 Google 登入之成員預設為「一般使用者」；您可在此調整角色、停用帳號或預先授權成員。</p>
+          </div>
+          <button id="btnRefreshUsers" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            重新整理名單
+          </button>
+        </div>
+
+        <!-- Pre-authorize user form -->
+        <form id="addUserForm" class="flex flex-col sm:flex-row gap-2 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+          <input id="newUserEmail" type="email" required placeholder="輸入家人 Google Email (例如：family@gmail.com)" class="flex-1 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-medium" />
+          <input id="newUserName" type="text" placeholder="顯示名稱（選填）" class="sm:w-40 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-medium" />
+          <select id="newUserRole" class="sm:w-32 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold">
+            <option value="user" selected>一般使用者</option>
+            <option value="admin">管理者</option>
+          </select>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold cursor-pointer">新增/設定成員</button>
+        </form>
+
+        <!-- Users table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 bg-slate-50 text-slate-500">
+                <th class="py-2.5 px-3 font-bold">Google 帳號</th>
+                <th class="py-2.5 px-3 font-bold">角色</th>
+                <th class="py-2.5 px-3 font-bold">狀態</th>
+                <th class="py-2.5 px-3 font-bold">最後登入</th>
+                <th class="py-2.5 px-3 font-bold text-right">管理操作</th>
+              </tr>
+            </thead>
+            <tbody id="adminUsersTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Security Matrix Card -->
+      <div class="bg-slate-900 text-slate-100 rounded-2xl p-5 space-y-2 text-xs">
+        <div class="font-extrabold text-sm text-white flex items-center gap-2">
+          <i data-lucide="lock" class="w-4 h-4 text-emerald-400"></i>
+          資安防護與 Supabase RLS 強制策略摘要
+        </div>
+        <ul class="space-y-1 text-slate-300 list-disc pl-5">
+          <li><strong>匿名封鎖</strong>：所有資料表均已撤銷 <code>anon</code> 讀取權限，未通過 Google 登入無法存取任何 API 資料。</li>
+          <li><strong>管理者專屬寫入</strong>：<code>kh_house_listings</code> 僅 <code>role = 'admin'</code> 可新增、修改、刪除物件與變更決策狀態。</li>
+          <li><strong>使用者協作權限</strong>：一般使用者可檢視物件、使用 AI 顧問、提交評分筆記，並僅能刪除自己發表的評論。</li>
+          <li><strong>即時停權</strong>：於上方名單點擊「停用」後，該帳號即使持有有效 Session 亦會立即遭資料庫 RLS 阻擋存取。</li>
+        </ul>
+      </div>
+    </section>
   </main>
 
   <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-center text-xs text-slate-400">
-    高雄紅線找房 AI Agent (R11–R13) ・ GitHub Pages × Supabase RLS 安全架構 ・ 僅使用公開 anon key，所有寫入操作均受 Supabase Auth 與 RLS 保護。
+    高雄紅線找房 AI Agent (R11–R13) ・ Google OAuth × Supabase RBAC/RLS 安全架構 ・ 僅使用公開 anon key，嚴禁匿名存取。
   </footer>
-
-  <!-- MODAL: Auth (Login / Sign Up) -->
-  <div id="authModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-extrabold text-slate-900">家人帳號登入 / 註冊</h3>
-        <button class="modal-close text-slate-400 hover:text-slate-600 cursor-pointer" data-target="authModal"><i data-lucide="x" class="w-5 h-5"></i></button>
-      </div>
-      <p class="text-xs text-slate-500">登入後即可新增 591/樂居物件、提交家庭 5 維度評分、更新看屋狀態，並同步保存至 Supabase 雲端。</p>
-      <div class="space-y-3">
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Email 信箱</label>
-          <input id="authEmail" type="email" placeholder="family@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">密碼（至少 6 碼）</label>
-          <input id="authPassword" type="password" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
-        </div>
-        <div id="authMsg" class="text-xs font-semibold hidden p-2.5 rounded-xl"></div>
-        <div class="grid grid-cols-2 gap-2 pt-1">
-          <button id="btnSignIn" class="py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-bold cursor-pointer">登入</button>
-          <button id="btnSignUp" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold cursor-pointer">首次註冊</button>
-        </div>
-      </div>
-    </div>
-  </div>
 
   <!-- MODAL: Add New Listing -->
   <div id="addListingModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
